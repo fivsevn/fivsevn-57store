@@ -1,64 +1,60 @@
 :root { color-scheme:dark; background:#131415; color:white }
 * { box-sizing:border-box }
-body,figure,p { margin:0 }
+body,figure { margin:0 }
 .street {
   display:grid; place-items:center; grid-template:100% / 100%;
   height:100vh; height:100dvh; width:100%; overflow:hidden; overflow:clip;
   isolation:isolate;
 }
-/* 672 × 1140 reference, matching the interior's pixel scale. */
+/* Both rooms use the store's 672-unit projection. The street spans rows 384–966. */
 .block {
-  position:relative; width:min(106vw,57vh,920px); width:min(106vw,57dvh,920px);
+  position:relative; width:min(100vw,57vh,920px); width:min(100vw,57dvh,920px);
   aspect-ratio:672 / 1140;
   --offset:0%;
 }
-.block img, .road, .leaf, .water, #store-threshold { image-rendering:pixelated }
+.block img, .road, .leaf, #store-threshold { image-rendering:pixelated }
 .block > * { position:absolute }
 .visually-hidden {
   position:absolute; width:1px; height:1px; margin:-1px; padding:0;
   overflow:hidden; clip-path:inset(50%); white-space:nowrap;
 }
 .road {
-  top:25.087719%; height:60%; width:max(100vw,600%); left:50%; transform:translateX(-50%);
-  background:center / auto 100% repeat-x url('/street/assets/road.png');
+  top:calc(384 / 1140 * 100%); height:calc(582 / 1140 * 100%);
+  width:100vw; left:50%; transform:translateX(-50%);
+  background:center / auto 100% repeat-x url('/street/assets/street.png');
 }
-.bicycle { left:5.357143%; top:73.333333%; width:30.059524% }
-.lamp { left:calc(52.380952% + var(--offset) * .55); top:0; width:48.809524% }
-/* Keep the spine, glass door and paper turn attached at every aspect ratio. */
-.bookshop { left:calc(7.738095% - var(--offset)); top:1.754386%; width:38.988095%; height:32.807018%; z-index:2 }
-.bookshop summary, .return-store { display:block; list-style:none; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
+/* Keep the hit area tight around the cutaway, excluding all image margins. */
+.bookshop {
+  left:calc(62 / 672 * 100% - var(--offset)); top:calc(12 / 1140 * 100%);
+  width:calc(254 / 672 * 100%); height:calc(372 / 1140 * 100%);
+}
+.bookshop summary, .return-store {
+  display:block; list-style:none; cursor:pointer; touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
 .bookshop summary { position:relative; width:100%; height:100% }
 .bookshop summary::-webkit-details-marker { display:none }
-#bookseller { position:absolute; width:146.564886%; left:-19.847328%; top:-5.347594%; pointer-events:none }
-.leaf { position:absolute; left:26.335878%; top:69.786096%; width:21.374046%; height:10.160428%; background:left top / 1100% 100% url('/street/assets/leaf.png') no-repeat }
-.bookshop[open] .leaf { background-position-x:100% }
-.shop-note {
-  position:absolute; left:0; top:calc(100% + 4px); pointer-events:none;
-  margin:0; width:clamp(166px,152%,210px); max-width:80vw;
+.shop-art {
+  position:absolute; width:calc(384 / 254 * 100%); left:calc(-62 / 254 * 100%);
+  top:calc(-12 / 372 * 100%); pointer-events:none;
+  clip-path:inset(0 0 calc(46 / 430 * 100%));
 }
-.shop-note img { display:block; width:100%; height:auto }
-.sensor { fill:#6becae }
-.threshold { display:block; left:0; top:81.754386%; width:100%; height:auto; clip-path:inset(1.990632% 0 0); pointer-events:none }
-.return-store { left:9.2%; top:84.736842%; width:81%; height:15.263158%; }
+#bookseller { display:block; width:100%; height:auto }
+.leaf {
+  position:absolute; left:calc(94 / 384 * 100%); top:calc(178 / 430 * 100%);
+  width:calc(88 / 384 * 100%); height:calc(78 / 430 * 100%);
+  background:left top / 1100% 100% url('/street/assets/pages.png') no-repeat;
+}
+.bookshop[open] .leaf { background-position-x:100%; animation:var(--play,page-turn) .88s steps(10) both }
+.threshold { display:block; left:0; top:calc(932 / 1140 * 100%); width:100%; height:auto; clip-path:inset(calc(34 / 1708 * 100%) 0 0); pointer-events:none }
+.return-store { left:9.2%; top:calc(966 / 1140 * 100%); width:81%; height:calc(174 / 1140 * 100%) }
 summary:focus-visible, .return-store:focus-visible { outline:1px solid #6becae; outline-offset:2px }
-.water { width:7.142857%; height:2.280702%; background:left top / 800% 100% no-repeat url('/street/assets/water.png') }
-.north { top:44%; left:17.2% }
-.south { top:69.3%; left:84.4% }
 @media(min-aspect-ratio: 4/5){ .block { --offset:9% } }
 @media(min-aspect-ratio: 1/1){ .block { --offset:18% } }
 @media(min-aspect-ratio: 4/3){ .block { --offset:28% } }
 @media(prefers-reduced-motion:reduce) {
-  #motion:not(:target) { --play:none; --drops:none }
+  #motion:not(:target) { --play:none }
 }
-.bookshop[open] .leaf { animation:var(--play,page-turn) 1s steps(10) both }
-.bookshop[open] .shop-note { animation:var(--play,appear) .32s steps(4) .55s both }
-.water { display:var(--drops,block); animation:var(--play,ripple) 7s steps(7) infinite }
-.south { animation-delay:-4s }
-.sensor { animation:var(--play,sense) 4.8s steps(1) infinite }
+.sensor { fill:#6becae; animation:var(--play,sense) 4.8s steps(1) infinite }
 @keyframes sense { 0%,93% { fill:#6becae } 94%,100% { fill:#212121 } }
-@keyframes page-turn { from {background-position-x:0%} to {background-position-x:100%} }
-@keyframes appear { from { opacity:0 } to { opacity:1 } }
-@keyframes ripple {
-  0% { opacity:.82; background-position-x:0% }
-  14%,100% { opacity:0; background-position-x:100% }
-}
+@keyframes page-turn { from { background-position-x:0% } to { background-position-x:100% } }

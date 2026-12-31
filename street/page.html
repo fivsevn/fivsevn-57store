@@ -1,23 +1,21 @@
 <main id="motion" class="street">
   <h1 class="visually-hidden">街道</h1>
   <figure class="block" aria-describedby="street-description">
-    <div class="road" role="img" aria-label="寂静的街道。近处是五月七日便利店，左斜对面的小书店里还亮着灯。"></div>
-    <img class="lamp" src="/street/assets/lamp.png" alt="">
-    <img class="bicycle" src="/street/assets/bicycle.png" alt="">
-    <i class="water north" aria-hidden="true"></i>
-    <i class="water south" aria-hidden="true"></i>
+    <div class="road" aria-hidden="true"></div>
     <details class="bookshop">
-      <summary aria-label="看看左斜对面的书店">
-        <img id="bookseller" src="/street/assets/book.png" alt="书店">
-        <i class="leaf" aria-hidden="true"></i>
+      <summary aria-label="翻一页书">
+        <span class="shop-art">
+          <img id="bookseller" src="/street/assets/reading-room.png" alt="左斜对面的书店" width="384" height="430">
+          <i class="leaf" aria-hidden="true"></i>
+        </span>
       </summary>
-      <p class="shop-note"><img src="/street/assets/note.png" alt="书店　门锁着。里面有人翻了一页书。"></p>
+      <span class="visually-hidden">书签随书页翻到了左边。</span>
     </details>
     <svg class="threshold" viewBox="0 0 672 1708" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <image id="store-threshold" width="672" height="1708"/>
       <rect class="sensor" x="334" y="54" width="12" height="4"/>
     </svg>
     <a class="return-store" href="/" aria-label="从自动门回到五月七日便利店"><span class="visually-hidden">返回 57store</span></a>
-    <figcaption id="street-description" class="visually-hidden">雨停后，门还会开。点左上方的书店可以查看门内的动静，点下方的自动门回到便利店。</figcaption>
+    <figcaption id="street-description" class="visually-hidden">街道左上方是书店，下方是便利店的自动门。</figcaption>
   </figure>
 </main>

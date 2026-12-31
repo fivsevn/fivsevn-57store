@@ -58,7 +58,7 @@ test('Store browser QA',{skip:!preview,timeout:120000},async t=>{
       assert.equal(await page.locator('image#store-threshold').getAttribute('href'),still,'The street shows the same room at its threshold');
       const shop=page.locator('details.bookshop');
       const door=shop.locator('summary');
-      // The transparent margin and cast shadow extend past the physical facade.
+      // Only the room is clickable, excluding the image margins.
       const artwork=page.locator('img#bookseller');
       assert.deepEqual(await artwork.evaluate(i=>[i.naturalWidth,i.naturalHeight]),[384,430]);
       const facade=await door.boundingBox();
@@ -66,9 +66,9 @@ test('Store browser QA',{skip:!preview,timeout:120000},async t=>{
       assert.ok(facade.x>=0 && facade.y>=0 && facade.height>facade.width,'The narrow shop stays in frame');
       assert.ok(facade.x+facade.width<entrance.x+entrance.width/2 && facade.y+facade.height<entrance.y,'The shop sits diagonally across from the doors');
       await page.mouse.click(facade.x+facade.width*.4,facade.y+facade.height*.8);
-      assert.equal(await shop.getAttribute('open')!==null,true,'The lit window opens the bookshop note');
+      assert.equal(await shop.getAttribute('open')!==null,true,'Click to turn a page');
       await door.press('Enter');
-      assert.equal(await shop.getAttribute('open'),null,'Dismiss the bookshop note');
+      assert.equal(await shop.getAttribute('open'),null,'Turn the page back with the keyboard');
       await Promise.all([page.waitForURL(origin+'/'),page.locator('a.return-store').click()]);
       assert.equal(await page.locator('body.store-home').count(),1);
     });
