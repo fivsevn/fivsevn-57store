@@ -8,8 +8,8 @@ body,figure { margin:0 }
 }
 /* The bookshop ends at row 384. Both doors share a single 672-unit grid. */
 .block {
-  --height:756;
-  --entrance:528;
+  --height:788;
+  --entrance:560;
   position:relative; width:min(100vw,77vh,920px); width:min(100vw,77dvh,920px);
   aspect-ratio:672 / var(--height);
 }
