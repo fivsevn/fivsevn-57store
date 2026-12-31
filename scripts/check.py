@@ -29,8 +29,15 @@ def check(root=ROOT, output=None, base_path=''):
         errors.append('Store homepage must use its standalone frame')
     home_styles=[urlsplit(link['href']).path for link in home.select('link[rel=stylesheet]')]
     if home_styles!=[base+'/store/style.css']:errors.append('Store homepage must load only its own stylesheet')
-    if not home.body or home.body.decode_contents().strip()!='<p>Under renovation</p>':
-        errors.append('Store homepage must show only the renovation notice')
+    if not home.select_one('main canvas#display') or not home.select_one('main nav#controls'):
+        errors.append('Missing FS-57 terminal')
+    if [urlsplit(s['src']).path for s in home.select('script[src]')]!=[base+'/store/terminal.js']:
+        errors.append('Store homepage must load the local terminal')
+    log=home.select_one('script#persistence[type="application/json"]')
+    if log is None or json.loads(log.string)!=json.loads((root/'store/persistence.json').read_text()):
+        errors.append('The embedded blog records differ from the cached snapshot')
+    if [a['href'] for a in home.select('noscript a[href]')]!=[base+'/'+slug+'/' for slug in ('sys','cctv','receipt')]:
+        errors.append('Missing direct store links for non-script visitors')
     street=BeautifulSoup((out/'street/index.html').read_text(),'html.parser')
     if not street.select_one(f'a.return-store[href="{base}/"]'):
         errors.append('The street must lead back into the store')

@@ -66,6 +66,9 @@ jobs:
         run: node --test tests/test_cache_reveal.mjs
       - name: Import committed SYS entries
         run: python scripts/import_sys.py --stage
+      - name: Refresh the three-month blog snapshot when due
+        if: github.event_name == 'schedule'
+        run: python scripts/persistence.py
       - name: Append new verified CCTV uploads
         if: github.event_name == 'schedule' || inputs.sync_youtube == true
         env:
@@ -92,9 +95,9 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           # SYS stages only new packages and its durable cursor. CCTV appends
           # complete new packages without rewriting saved rooms or artwork.
-          git add -- cctv
+          git add -- cctv store/persistence.json
           if ! git diff --cached --quiet; then
-            git commit -m 'publish: Save SYS entries and verified CCTV uploads'
+            git commit -m 'publish: Save store records and the blog snapshot'
           fi
           for attempt in 1 2 3; do
             git fetch origin main

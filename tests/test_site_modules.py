@@ -1,4 +1,5 @@
-"""Verify the renovation notice and independent modules without live services."""
+"""Verify the FS-57 terminal and independent modules without live services."""
+import json
 from pathlib import Path
 import sys
 import unittest
@@ -24,14 +25,17 @@ class SiteModuleTests(unittest.TestCase):
     def page(self,route):
         return BeautifulSoup((self.root/'_site'/route/'index.html').read_text(),'html.parser')
 
-    def test_homepage_only_shows_the_renovation_notice(self):
+    def test_homepage_has_the_fs57_terminal_and_its_local_records(self):
         build(self.root,base_path='/preview');check(self.root,base_path='/preview')
         entrance=self.page('')
         self.assertEqual(entrance.title.get_text(),'五月七日便利店 · 57store')
         self.assertEqual(entrance.select_one('link[rel=canonical]')['href'],SITE_URL+'/')
-        self.assertEqual(entrance.body.decode_contents().strip(),'<p>Under renovation</p>')
+        self.assertIsNotNone(entrance.select_one('canvas#display'))
+        self.assertEqual(urlsplit(entrance.select_one('script[src]')['src']).path,'/preview/store/terminal.js')
+        self.assertEqual(json.loads(entrance.select_one('#persistence').string),json.loads((self.root/'store/persistence.json').read_text()))
+        self.assertEqual([a['href'] for a in entrance.select('noscript a')],['/preview/sys/','/preview/cctv/','/preview/receipt/'])
         self.assertEqual([urlsplit(a['href']).path for a in entrance.select('link[rel=stylesheet]')],['/preview/store/style.css'])
-        self.assertEqual(entrance.select_one('meta[name=theme-color]')['content'],'#131415')
+        self.assertEqual(entrance.select_one('meta[name=theme-color]')['content'],'#020404')
 
     def test_receipt_keeps_the_old_content(self):
         build(self.root,base_path='/preview')

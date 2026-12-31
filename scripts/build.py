@@ -16,11 +16,12 @@ from zoneinfo import ZoneInfo
 import markdown
 from bs4 import BeautifulSoup
 from site_post_metadata import read_frontmatter, validate_metadata, published_datetime, is_published
+from persistence import validate as validate_persistence
 from head_metadata import compact_text, metadata_head, add_missing_metadata
 
 SITE_URL = 'https://57store.fivsevn.com'
 DESCRIPTIONS = {
-    'home':'Under renovation',
+    'home':'五月七日便利店 · everyday life, local cache',
     'street':'五月七日便利店门前的街道。左斜对面有一家小书店。',
     'receipt':'Receipt · 五月七日便利店的小票与店务记录。',
     'sys':'SYS · 五月七日便利店的系统日志。',
@@ -137,7 +138,7 @@ def render_body(post, board):
 
 
 def validate_threshold(root, street, base=''):
-    """The street still needs its own view through the doors during renovations."""
+    """Keep the independent view through the doors on the street."""
     image=street.select_one('image#store-threshold')
     src=image.get('href','') if image else ''
     if not re.fullmatch(re.escape(base)+r'/store/assets/room-[0-9a-f]{12}[.]png',src):
@@ -246,6 +247,13 @@ def build(root=ROOT, output=None, base_path=''):
             path=root/resource;version='?v='+digest(path)[:12]
             styles.append(f'<link rel="stylesheet" href="{base}/{resource}{version}">')
         script=''
+        if kind=='home':
+            snapshot=json.loads((root/'store/persistence.json').read_text())
+            validate_persistence(snapshot)
+            data=json.dumps(snapshot,separators=(',',':')).replace('<',r'\u003c')
+            revision=digest(root/'store/terminal.js')[:12]
+            script=(f'<script id="persistence" type="application/json">{data}</script>'
+                    f'<script defer src="{base}/store/terminal.js?v={revision}"></script>')
         if kind=='cache':
             resource='cache/reveal.js'
             source=root/resource;version='?v='+digest(source)[:12]
@@ -264,7 +272,9 @@ def build(root=ROOT, output=None, base_path=''):
                 image_alt=meta['extra'].get('alt','') or meta['title']
         metadata=metadata_head(title,description,SITE_URL+quote(route_,safe='/'),site_name='五月七日便利店 · 57store',image=image,image_alt=image_alt,article=post is not None)
         body_class=('' if standalone else 'wp-embed-responsive ')+'store-'+kind
-        text=f'<!doctype html><html lang="zh-CN"{html_class}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#131415"><title>{html.escape(title)}</title>'+metadata+''.join(styles)+f'</head><body class="{body_class}">'+str(wrapped)+script+'</body></html>'
+        theme='#020404' if kind=='home' else '#131415'
+        fit=',viewport-fit=cover' if kind=='home' else ''
+        text=f'<!doctype html><html lang="zh-CN"{html_class}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1{fit}"><meta name="theme-color" content="{theme}"><title>{html.escape(title)}</title>'+metadata+''.join(styles)+f'</head><body class="{body_class}">'+str(wrapped)+script+'</body></html>'
         target=out/route_.strip('/')/'index.html';target.parent.mkdir(parents=True,exist_ok=True);target.write_text(text)
         canonical_routes.append(route_)
     def paginate(page,board,number,total):

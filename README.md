@@ -45,7 +45,7 @@ Source for [57store.fivsevn.com](https://57store.fivsevn.com/), a narrative exte
 
 | Public route | Editable source | Purpose |
 |---|---|---|
-| `/` | `store/page.html`, `store/style.css`, `store/assets/` | Temporary renovation notice |
+| `/` | `store/page.html`, `store/style.css`, `store/assets/` | FS-57 terminal and local cache |
 | `/street/` | `street/page.html`, `street/style.css`, `street/assets/` | A single bookshop door across the courtyard and a way back through the store’s automatic doors |
 | `/receipt/` | `receipt/page.html` | Original night-store receipt and its navigation |
 | `/fragment/` | `fragment/page.html` | Independent image page |
@@ -59,7 +59,7 @@ Receipt layout and labels are editable in `receipt/page.html`; this is the origi
 
 CCTV artwork, the signed shortcut, boot capsule, room assets and Raspberry Pi application remain available for their existing uses. Cache, Fragment, Toilet and the Pi frontend retain their direct routes. The entrance has its own frame and stylesheet in `store/`. The static Pi prototype retains its seeded fallbacks; its Flask `/api/` services still require the separate Pi application.
 
-The homepage displays only “Under renovation”. The main site links directly to [the receipt](https://57store.fivsevn.com/receipt/). The street keeps its own interior view through the doors. See the [entrance guide](store/README.md) for browser checks.
+The homepage opens at the FS-57 terminal. The store, receipt and CCTV are local. The terminal opens two virtual layers. The Blog view retains the last selected publication on return. The street keeps its own interior view through the doors. See the [entrance guide](store/README.md) for browser checks.
 
 ## Publish and edit
 
@@ -102,7 +102,7 @@ Use the same `--base-path /fivsevn-57store` on build and check for a project-pat
 
 | Directory | Responsibility |
 |---|---|
-| `store/` | Entrance template, image exports and link layout |
+| `store/` | FS-57 terminal, blog snapshot and street artwork |
 | `street/` | Standalone street scene and local styles |
 | `receipt/` | Receipt source, styles and icons |
 | `templates/`, `site-assets/` | Common frame, shared terminal header, shared styles, fonts and metadata cover |

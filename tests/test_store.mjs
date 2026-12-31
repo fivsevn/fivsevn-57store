@@ -30,22 +30,22 @@ test('Store browser QA',{skip:!preview,timeout:120000},async t=>{
   const origin='http://127.0.0.1:'+server.address().port;
   const browser=await chromium.launch({headless:true});
   t.after(()=>browser.close());
-  const assertNotice=async page=>{
+  const assertEntrance=async(page,js=true)=>{
     assert.equal(await page.locator('body.store-home').count(),1);
-    assert.equal(await page.evaluate(()=>document.body.innerHTML.trim()),'<p>Under renovation</p>');
-    const notice=page.locator('body > p');
-    assert.ok(await notice.isVisible());
-    const position=await notice.evaluate(p=>{
-      const range=document.createRange();
-      range.selectNodeContents(p);
-      const box=range.getBoundingClientRect();
-      return {lines:range.getClientRects().length, dx:box.x+(box.width-innerWidth)/2, dy:box.y+(box.height-innerHeight)/2};
-    });
-    assert.equal(position.lines,1);
-    assert.ok(Math.abs(position.dx)<=2 && Math.abs(position.dy)<=3,'The notice is centered in the viewport');
-    assert.deepEqual(await page.evaluate(()=>[...document.styleSheets].map(sheet=>new URL(sheet.href).pathname)),['/store/style.css']);
-    assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).backgroundColor),'rgb(19, 20, 21)');
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth && document.documentElement.scrollHeight<=innerHeight),true);
+    assert.deepEqual(await page.evaluate(()=>[...document.styleSheets].filter(s=>s.href).map(s=>new URL(s.href).pathname)),['/store/style.css']);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    if(!js){
+      const links=page.getByRole('link');
+      assert.deepEqual(await links.evaluateAll(nodes=>nodes.map(a=>new URL(a.href).pathname).sort()),['/cctv/','/receipt/','/sys/']);
+      for(const link of await links.all())assert.ok(await link.isVisible());
+      return;
+    }
+    await page.getByRole('button',{name:'Use FS-57 terminal'}).waitFor({timeout:5000});
+    const display=page.locator('canvas#display');
+    const box=await display.boundingBox();
+    assert.ok(box && box.width<box.height && Math.abs(box.x+box.width/2-page.viewportSize().width/2)<2,'Portrait display stays centered');
+    assert.ok(await display.evaluate(c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===1 && v>130)),'The display has lit pixels');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1));
   };
 
   for(const [width,height] of [[320,568],[375,667],[768,1024],[1440,900]]){
@@ -71,20 +71,50 @@ test('Store browser QA',{skip:!preview,timeout:120000},async t=>{
       assert.ok(doorHeight>=.12 && doorHeight<=.17,'The single door height is 12–17% of the scene width');
       assert.ok(gap>=.30 && gap<=.40,'The gap between doors spans 30–40% of the scene width');
       await Promise.all([page.waitForURL(origin+'/'),page.locator('a.return-store').click()]);
-      await assertNotice(page);
+      await assertEntrance(page,width!==320);
     });
 
-    await t.test(`Centered renovation notice at ${width}px`,async t=>{
-      const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'});
+    await t.test(`FS-57 navigation at ${width}px`,async t=>{
+      const touch=width<768;
+      const context=await browser.newContext({viewport:{width,height},hasTouch:touch,reducedMotion:'reduce'});
       t.after(()=>context.close());
-      const page=await context.newPage(),images=[];
-      page.on('request',request=>{if(request.resourceType()==='image')images.push(request.url())});
+      const page=await context.newPage(),errors=[];
+      page.on('pageerror',error=>errors.push(error.message));
+      page.setDefaultTimeout(5000);
       await page.goto(origin+'/');
-      await assertNotice(page);
-      await page.goto(origin+'/#motion');
-      await page.emulateMedia({reducedMotion:'no-preference'});
-      await assertNotice(page);
-      assert.deepEqual(images,[]);
+      await assertEntrance(page);
+      const button=name=>page.getByRole('button',{name});
+      const press=name=>touch?button(name).tap():button(name).click();
+      const link=page.getByRole('link');
+      const destination=async()=>new URL(await link.getAttribute('href'),origin);
+      for(const [label,route] of [['CCTV','/cctv/'],['Receipt','/receipt/'],['System','/sys/']]){
+        await press(new RegExp('^'+label+', X'));
+        assert.equal((await destination()).pathname,route);
+      }
+      await press('Use FS-57 terminal');
+      assert.equal(await button(/^L1 virtual, Blog/).getAttribute('aria-pressed'),'true');
+      await press('Open Blog');
+      assert.equal(await button('Persistence').getAttribute('aria-pressed'),'true');
+      assert.equal(await button('Last three months').getAttribute('aria-pressed'),'true');
+      const total=Number((await button(/^All, \d+ records/).getAttribute('aria-label')).split(' ')[1]);
+      assert.ok(Number.isInteger(total) && total>=0);
+      assert.equal(await link.count(),total?1:0);
+      if(total){
+        assert.match((await destination()).hostname,/^(flux|savour|devlog|roll)\.fivsevn\.com$/);
+        if(total>1)await press('Previous record');
+      }
+      await press('Return to FS-57');
+      if(total)assert.match(await page.locator('#status').textContent(),/Retained/);
+      await press(/^L2 virtual, Bookstore/);
+      assert.ok(await button(/Bookstore reserved/).isDisabled());
+      assert.equal(await link.count(),0);
+      await press(/^L2 virtual, Y\.29/);
+      await press('Open Y.29');
+      assert.equal((await destination()).hostname,'y29.fivsevn.com');
+      await press('Return to FS-57');
+      await press('Return to 57store');
+      await assertEntrance(page);
+      assert.deepEqual(errors,[]);
     });
   }
 
