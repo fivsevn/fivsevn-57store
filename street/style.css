@@ -6,27 +6,27 @@ body,figure { margin:0 }
   height:100vh; height:100dvh; width:100%; overflow:hidden; overflow:clip;
   isolation:isolate;
 }
-/* Both rooms use the store's 672-unit projection. The street spans rows 384–966. */
+/* The bookshop ends at row 384. Both doors share a single 672-unit grid. */
 .block {
-  position:relative; width:min(100vw,57vh,920px); width:min(100vw,57dvh,920px);
-  aspect-ratio:672 / 1140;
-  --offset:0%;
+  --height:756;
+  --entrance:528;
+  position:relative; width:min(100vw,77vh,920px); width:min(100vw,77dvh,920px);
+  aspect-ratio:672 / var(--height);
 }
-.block img, .road, .leaf, #store-threshold { image-rendering:pixelated }
+.block img, .leaf, #store-threshold { image-rendering:pixelated }
 .block > * { position:absolute }
 .visually-hidden {
   position:absolute; width:1px; height:1px; margin:-1px; padding:0;
   overflow:hidden; clip-path:inset(50%); white-space:nowrap;
 }
-.road {
-  top:calc(384 / 1140 * 100%); height:calc(582 / 1140 * 100%);
-  width:100vw; left:50%; transform:translateX(-50%);
-  background:center / auto 100% repeat-x url('/street/assets/street.png');
+.ground {
+  left:0; bottom:calc((1 - var(--entrance) / var(--height)) * 100%);
+  width:100%; height:auto; pointer-events:none;
 }
 /* Keep the hit area tight around the cutaway, excluding all image margins. */
 .bookshop {
-  left:calc(62 / 672 * 100% - var(--offset)); top:calc(12 / 1140 * 100%);
-  width:calc(254 / 672 * 100%); height:calc(372 / 1140 * 100%);
+  left:calc(62 / 672 * 100%); top:calc(12 / var(--height) * 100%);
+  width:calc(254 / 672 * 100%); height:calc(372 / var(--height) * 100%);
 }
 .bookshop summary, .return-store {
   display:block; list-style:none; cursor:pointer; touch-action:manipulation;
@@ -40,18 +40,19 @@ body,figure { margin:0 }
   clip-path:inset(0 0 calc(46 / 430 * 100%));
 }
 #bookseller { display:block; width:100%; height:auto }
+.shop-sign {
+  position:absolute; left:calc(94 / 384 * 100%); top:calc(292 / 430 * 100%);
+  width:calc(92 / 384 * 100%); color:#cad4cd;
+}
 .leaf {
   position:absolute; left:calc(94 / 384 * 100%); top:calc(178 / 430 * 100%);
   width:calc(88 / 384 * 100%); height:calc(78 / 430 * 100%);
   background:left top / 1100% 100% url('/street/assets/pages.png') no-repeat;
 }
 .bookshop[open] .leaf { background-position-x:100%; animation:var(--play,page-turn) .88s steps(10) both }
-.threshold { display:block; left:0; top:calc(932 / 1140 * 100%); width:100%; height:auto; clip-path:inset(calc(34 / 1708 * 100%) 0 0); pointer-events:none }
-.return-store { left:9.2%; top:calc(966 / 1140 * 100%); width:81%; height:calc(174 / 1140 * 100%) }
+.threshold { display:block; left:0; top:calc((var(--entrance) - 34) / var(--height) * 100%); width:100%; height:auto; clip-path:inset(calc(34 / 1708 * 100%) 0 0); pointer-events:none }
+.return-store { left:9.2%; top:calc(var(--entrance) / var(--height) * 100%); width:81%; height:calc(174 / var(--height) * 100%) }
 summary:focus-visible, .return-store:focus-visible { outline:1px solid #6becae; outline-offset:2px }
-@media(min-aspect-ratio: 4/5){ .block { --offset:9% } }
-@media(min-aspect-ratio: 1/1){ .block { --offset:18% } }
-@media(min-aspect-ratio: 4/3){ .block { --offset:28% } }
 @media(prefers-reduced-motion:reduce) {
   #motion:not(:target) { --play:none }
 }

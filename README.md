@@ -46,7 +46,7 @@ Source for [57store.fivsevn.com](https://57store.fivsevn.com/), a narrative exte
 | Public route | Editable source | Purpose |
 |---|---|---|
 | `/` | `store/page.html`, `store/style.css`, `store/assets/` | Room with links to the street, receipt, Flux, Savour and SYS |
-| `/street/` | `street/page.html`, `street/style.css` | The street outside the automatic doors, with a small bookshop diagonally across the road and a way back into the store |
+| `/street/` | `street/page.html`, `street/style.css`, `street/assets/` | A small bookshop across a cracked courtyard. Turn a page or return through the automatic doors |
 | `/receipt/` | `receipt/page.html` | Original night-store receipt and its navigation |
 | `/fragment/` | `fragment/page.html` | Independent image page |
 | `/cache/` | `cache/page.html`, `cache/posts.json` | Continuous conversation with an inline access prompt |

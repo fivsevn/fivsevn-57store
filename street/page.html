@@ -1,21 +1,27 @@
 <main id="motion" class="street">
   <h1 class="visually-hidden">街道</h1>
   <figure class="block" aria-describedby="street-description">
-    <div class="road" aria-hidden="true"></div>
     <details class="bookshop">
       <summary aria-label="翻一页书">
         <span class="shop-art">
-          <img id="bookseller" src="/street/assets/reading-room.png" alt="左斜对面的书店" width="384" height="430">
+          <img id="bookseller" src="/street/assets/reading-room.png" alt="斜对面的书店" width="384" height="430">
+          <svg class="shop-sign" viewBox="0 0 23 7" role="img" aria-label="book" fill="currentColor" fill-rule="evenodd">
+            <path d="M0 0h1v2h3v1h1v3H4v1H0zM1 3v3h3V3z"/>
+            <path d="M7 2h3v1h1v3h-1v1H7V6H6V3h1zM7 3v3h3V3z"/>
+            <path d="M13 2h3v1h1v3h-1v1h-3V6h-1V3h1zM13 3v3h3V3z"/>
+            <path d="M18 0h1v4h1V3h1V2h2v1h-1v1h-1v1h1v1h1v1h-2V6h-1V5h-1v2h-1z"/>
+          </svg>
           <i class="leaf" aria-hidden="true"></i>
         </span>
       </summary>
       <span class="visually-hidden">书签随书页翻到了左边。</span>
     </details>
+    <img class="ground" alt="" src="/street/assets/ground.svg" width="672" height="208">
     <svg class="threshold" viewBox="0 0 672 1708" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <image id="store-threshold" width="672" height="1708"/>
       <rect class="sensor" x="334" y="54" width="12" height="4"/>
     </svg>
     <a class="return-store" href="/" aria-label="从自动门回到五月七日便利店"><span class="visually-hidden">返回 57store</span></a>
-    <figcaption id="street-description" class="visually-hidden">街道左上方是书店，下方是便利店的自动门。</figcaption>
+    <figcaption id="street-description" class="visually-hidden">便利店自动门外，几丛草从地缝里冒出来。左前方的小楼上写着 book。</figcaption>
   </figure>
 </main>

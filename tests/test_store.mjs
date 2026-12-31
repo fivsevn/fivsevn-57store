@@ -58,13 +58,17 @@ test('Store browser QA',{skip:!preview,timeout:120000},async t=>{
       assert.equal(await page.locator('image#store-threshold').getAttribute('href'),still,'The street shows the same room at its threshold');
       const shop=page.locator('details.bookshop');
       const door=shop.locator('summary');
+      assert.ok(await page.locator('.shop-sign[aria-label="book"]').isVisible(),'The lowercase book sign is visible');
+      assert.equal(await page.locator('.road').count(),0,'No roadway separates the two buildings');
       // Only the room is clickable, excluding the image margins.
       const artwork=page.locator('img#bookseller');
       assert.deepEqual(await artwork.evaluate(i=>[i.naturalWidth,i.naturalHeight]),[384,430]);
       const facade=await door.boundingBox();
       const entrance=await page.locator('a.return-store').boundingBox();
       assert.ok(facade.x>=0 && facade.y>=0 && facade.height>facade.width,'The narrow shop stays in frame');
-      assert.ok(facade.x+facade.width<entrance.x+entrance.width/2 && facade.y+facade.height<entrance.y,'The shop sits diagonally across from the doors');
+      assert.ok(facade.x+facade.width<entrance.x+entrance.width/2,'The shop sits to the left of the doors');
+      const gap=(entrance.y-facade.y-facade.height)/facade.height;
+      assert.ok(gap>=.25 && gap<=.55,`Expected a gap of 25–55% of the shop height, got ${(gap*100).toFixed(1)}%`);
       await page.mouse.click(facade.x+facade.width*.4,facade.y+facade.height*.8);
       assert.equal(await shop.getAttribute('open')!==null,true,'Click to turn a page');
       await door.press('Enter');
