@@ -107,6 +107,7 @@ const meta={w:414,h:716,dy:78,tall:true,field:[14,107,386,352],open:[10,636,394,
 const {dy}=meta;
 // All addresses are assigned before the lens or any screen transforms.
 // L0: the register, the inbound picture feed, and the outgoing receipt.
+const localLayerName='??';
 const origin={x:5,y:7},stepSize=2;
 const address=(i,j)=>({x:origin.x+stepSize*i,y:origin.y+stepSize*j});
 const localStore=path=>new URL(path,document.baseURI).href;
@@ -502,8 +503,7 @@ function screenImage(surface,state){
   if(local){
     write('57store',17,16,1.78,218);
     write('everyday life, local cache',17,41,1.26,177);
-    write('L0  /  REAL',395,16,1.35,206,'right');
-    write('.cache',395,39,1.33,166,'right');
+    write('L0  /  '+localLayerName,395,16,1.35,206,'right');
   }else{
     if(station){
       write('FS-57  /  Terminal',17,16,1.61,217);
@@ -632,7 +632,7 @@ function screenImage(surface,state){
     }
     alpha((lift2-.58)/.42,()=>scaleLabel(17,74,'L2','VIRTUAL',1));
     alpha((lift1-.65)/.35,()=>scaleLabel(17,202,'L1','VIRTUAL',1));
-    scaleLabel(394,444,'L0','CACHE',-1);
+    scaleLabel(394,444,'L0',localLayerName,-1);
     const ref='REF  '+pad(origin.x)+','+pad(origin.y);
     erase(14,441,87,19);
     write(ref,17,444,1.31,192);
@@ -926,7 +926,7 @@ function update(){
     const section=systems[mode][id];
     if(!section.reserved)states.store.last=states.terminal.last=(mode==='y29'?'L2   Y.29':'L1   Umwelt')+'   /   '+section.label;
   }
-  const title=station?'57store · FS-57 · virtual layers':tm?'Virtual blog · Persistence':blogging?'Virtual blog · Position':headers[mode]||'57store · real · local cache';
+  const title=station?'57store · FS-57 · virtual layers':tm?'Virtual blog · Persistence':blogging?'Virtual blog · Position':headers[mode]||'57store · L0 / '+localLayerName;
   label(nav,title);topKey.hidden=local;label(topKey,station?'Return to 57store':'Return to FS-57');
   persistKey.hidden=positionKey.hidden=!blogging;
   pressed(persistKey,tm);pressed(positionKey,mode==='blog');
