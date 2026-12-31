@@ -3,6 +3,9 @@
   <figure class="block" aria-describedby="street-description">
     <svg class="night" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 920" role="img" aria-label="寂静的街道。近处是五月七日便利店，左斜对面的小书店里还亮着灯。">
       <defs>
+        <clipPath id="threshold-cut">
+          <path d="M255 765h130v10h182v110h12l24 1600H54L31 885h12V775h212z"/>
+        </clipPath>
         <pattern id="slabs" width="108" height="90" patternUnits="userSpaceOnUse">
           <path fill="#293135" d="M0 0h108v90H0z"/>
           <path fill="#1c2427" d="M0 0h2v90H0z"/>
@@ -100,7 +103,7 @@
 
       <!-- South side, looking back through the cutaway of the same sliding door. -->
       <g id="night-shop" class="south">
-        <image id="store-threshold" x="-21" y="705" width="672" height="1708" style="image-rendering:pixelated"/>
+        <image id="store-threshold" clip-path="url(#threshold-cut)" x="-21" y="731" width="672" height="1708" style="image-rendering:pixelated"/>
       </g>
     </svg>
     <details class="bookshop">
