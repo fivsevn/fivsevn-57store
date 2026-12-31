@@ -116,18 +116,18 @@ const store=[
   {label:'Receipt',...address(-1,0),url:localStore('receipt/')}
 ];
 // L1: a row with the blog at the reference address.
-// L2: independent, equal-radius slots. Sort names clockwise, with the
-// alphabetically last member on the east ray. No node ever occupies the centre.
+// L2 keys run counterclockwise from the east ray at equal radius.
+// Renaming a destination leaves its key and position unchanged.
 const personal=[
   {label:'Blog',mode:'time'},
   {label:'Umwelt',mode:'umwelt'}
 ].map((p,i)=>({...p,layer:1,...address(i,0)}));
 const partners=[
-  {label:'Bookstore',reserved:true},
   {label:'Y.29',mode:'y29'},
-  {label:"MI's Map",url:'https://mi.fivsevn.com/'}
-].sort((a,b)=>a.label<b.label?-1:a.label>b.label?1:0).map((p,i,all)=>{
-  const bearing=(90+(i+1)*360/all.length)%360;
+  {label:'mi',url:'https://mi.fivsevn.com/'},
+  {label:'SbS0021',reserved:true}
+].map((p,i,all)=>{
+  const bearing=(90-i*360/all.length+360)%360;
   const angle=bearing*Math.PI/180;
   return {...p,layer:2,bearing,...address(Math.sin(angle),Math.cos(angle))};
 });
@@ -263,7 +263,7 @@ function layerTargets(){
    const [u,v]=chartXY(a,b);
    const [x,y]=planeXY(u,v,layer);
    const name=label,tw=name.length*7.7;
-   const tx=[x+14,x-tw/2,x-tw-23,x+13,x-tw/2][i],ty=[y-23,y-27,y+13,y-7,y-26][i];
+   const tx=[x+14,x-tw/2,x-tw/2,x+13,x-tw-23][i],ty=[y-23,y-27,y-26,y-7,y+13][i];
    return {x,y:y-dy,tx,ty:ty-dy,tw,name};
  });
 }

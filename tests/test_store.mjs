@@ -120,10 +120,19 @@ test('Store browser QA',{skip:!preview,timeout:120000},async t=>{
       }
       await press('Return to FS-57');
       if(total)assert.match(await page.locator('#status').textContent(),/Retained/);
-      await press(/^L2 virtual, Bookstore/);
-      assert.ok(await button(/Bookstore reserved/).isDisabled());
-      assert.equal(await link.count(),0);
-      await press(/^L2 virtual, Y\.29/);
+      for(const [key,name,bearing] of [['4','mi',330],['5','SbS0021',210],['3','Y.29',90]]){
+        const slot=button('L2 virtual, '+name+',');
+        assert.equal(await slot.getAttribute('aria-keyshortcuts'),key);
+        if(touch)await slot.tap();
+        else await page.keyboard.press(key);
+        assert.equal(await slot.getAttribute('aria-pressed'),'true');
+        assert.ok((await page.locator('#status').textContent()).includes('bearing '+bearing+' degrees'));
+        if(name==='mi')assert.equal((await destination()).href,'https://mi.fivsevn.com/');
+        if(name==='SbS0021'){
+          assert.ok(await button(/SbS0021 reserved/).isDisabled());
+          assert.equal(await link.count(),0);
+        }
+      }
       await press('Open Y.29');
       assert.equal((await destination()).hostname,'y29.fivsevn.com');
       await press('Return to FS-57');
