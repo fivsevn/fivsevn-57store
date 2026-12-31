@@ -803,15 +803,16 @@ function makeTube(w,h){
   let seed=5791;
   const noise=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296-.5);
   for(let y=0,p=0;y<h;y++){
-    const v=2*y/h-1,scan=1+noise()*.029,jump=noise()*.38+Math.sin(y*.13)*.15;
+    const v=2*y/h-1,scan=1+noise()*.10;
+    const jump=noise()*1.08+Math.sin(y*.13)*.30+Math.sin(y*.047)*.22;
     for(let x=0;x<w;x++,p++){
       const u=2*x/w-1,r2=u*u+v*v,bend=(r2-.58)*.015;
       const xx=x+(x-w/2)*bend+v*1.6+jump,yy=y+Math.sin(x*.11)*.13+(y-h/2)*bend-5*u+u*v*5;
       if(xx<1||yy<0||xx>=w-1||yy>=h-1){warp[p]=2;continue}
       const a=xx|0,b=yy|0;
       warp[p]=b*w+a;fx[p]=xx-a;fy[p]=yy-b;
-      amount[p]=scan*(1+noise()*.12)*(1.01-.067*r2);
-      grain[p]=noise()*2.6;
+      amount[p]=scan*(1+noise()*.24)*(1.02-.079*r2);
+      grain[p]=noise()*5.8+1.35-2.05*r2;
     }
   }
   function blur(buf,out,r){
@@ -842,15 +843,19 @@ function makeTube(w,h){
   function convert(rgba){
     for(let i=0;i<n;i++)src[i]=rgba[4*i];
     blur(src,core,1);blur(core,halo,3);blur(halo,spill,9);
-    for(let i=0;i<n;i++)src[i]=src[i]*.205+core[i]*.865+halo[i]*.27;
+    // Horizontally spread the spot more than the halo. Keep a narrow
+    // centre so that adjacent sweeps and the counters of digits stay open.
+    for(let i=2;i<n-2;i++){
+      src[i]=src[i]*.155+core[i]*.56+(core[i-2]+core[i+2])*.165+halo[i]*.35;
+    }
     for(let i=0,j=0;i<n;i++,j+=4){
       const p=warp[i],a=fx[i],b=fy[i];
       const v=(src[p]*(1-a)+src[p+1]*a)*(1-b)+(src[p+w]*(1-a)+src[p+w+1]*a)*b;
-      const f=v*amount[i],g=halo[p]*.25+spill[p]*.47,dust=grain[i];
-      const m=f*f*.00152,edge=(src[p+1]-src[p-1])*.042;
-      rgba[j]=1.7+dust+f*.35+m+g*.27-edge;
-      rgba[j+1]=4.2+dust+f*.92+g;
-      rgba[j+2]=3.65+dust+f*.615+m*.43+g*.59+edge;
+      const f=v*amount[i],g=halo[p]*.325+spill[p]*.6,dust=grain[i];
+      const m=f*f*.00152,edge=(src[p+1]-src[p-1])*.093;
+      rgba[j]=5.1+dust+f*.35+m+g*.24-edge;
+      rgba[j+1]=8.2+dust+f*.925+g;
+      rgba[j+2]=9.1+dust+f*.61+m*.46+g*.65+edge;
     }
   }
   return {w,h,convert};
