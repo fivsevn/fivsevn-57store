@@ -45,7 +45,7 @@ Source for [57store.fivsevn.com](https://57store.fivsevn.com/), a narrative exte
 
 | Public route | Editable source | Purpose |
 |---|---|---|
-| `/` | `store/page.html`, `store/style.css`, `store/assets/` | Room with links to the street, receipt, Flux, Savour and SYS |
+| `/` | `store/page.html`, `store/style.css`, `store/assets/` | Temporary renovation notice |
 | `/street/` | `street/page.html`, `street/style.css`, `street/assets/` | A single bookshop door across the courtyard and a way back through the store’s automatic doors |
 | `/receipt/` | `receipt/page.html` | Original night-store receipt and its navigation |
 | `/fragment/` | `fragment/page.html` | Independent image page |
@@ -59,9 +59,7 @@ Receipt layout and labels are editable in `receipt/page.html`; this is the origi
 
 CCTV artwork, the signed shortcut, boot capsule, room assets and Raspberry Pi application remain available for their existing uses. Cache, Fragment, Toilet and the Pi frontend retain their direct routes. The entrance has its own frame and stylesheet in `store/`. The static Pi prototype retains its seeded fallbacks; its Flask `/api/` services still require the separate Pi application.
 
-See the [store scene guide](store/README.md) for its layout, code-drawn fixtures, reduced-motion behavior and real-browser checks.
-
-The homepage uses a 672 × 1708 animated GIF and a static PNG with identical dimensions. Both share the five native links in `store/page.html`. The street uses the same PNG for the view through the automatic doors. The build publishes only site assets and runtime files. The private artwork project stays outside the repository.
+The homepage displays only “Under renovation”. The main site links directly to [the receipt](https://57store.fivsevn.com/receipt/). The street keeps its own interior view through the doors. See the [entrance guide](store/README.md) for browser checks.
 
 ## Publish and edit
 

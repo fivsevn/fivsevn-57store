@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 from urllib.parse import unquote, urljoin, urlsplit
 from bs4 import BeautifulSoup
-from build import ROOT, SIZES, base_prefix, digest, is_published, load_posts, render_body, store_revisions
+from build import ROOT, SIZES, base_prefix, digest, is_published, load_posts, render_body, store_revisions, validate_threshold
 
 
 def check(root=ROOT, output=None, base_path=''):
@@ -29,22 +29,15 @@ def check(root=ROOT, output=None, base_path=''):
         errors.append('Store homepage must use its standalone frame')
     home_styles=[urlsplit(link['href']).path for link in home.select('link[rel=stylesheet]')]
     if home_styles!=[base+'/store/style.css']:errors.append('Store homepage must load only its own stylesheet')
-    if home.select('script[src],button,dialog'):
-        errors.append('Unexpected controls on the store homepage')
-    routes={'entrance':base+'/street/', 'receipt':base+'/receipt/', 'sys':base+'/sys/',
-            'flux':'https://flux.fivsevn.com/', 'savour':'https://savour.fivsevn.com/'}
-    links=home.select('a[href]')
-    if len(links)!=len(routes) or {a.get('data-object'):a['href'] for a in links}!=routes:
-        errors.append('Unexpected store link or destination')
+    if not home.body or home.body.decode_contents().strip()!='<p>Under renovation</p>':
+        errors.append('Store homepage must show only the renovation notice')
     street=BeautifulSoup((out/'street/index.html').read_text(),'html.parser')
     if not street.select_one(f'a.return-store[href="{base}/"]'):
         errors.append('The street must lead back into the store')
-    for name in ('motion','still'):
-        rendered=home.select_one(f'.room > img#{name}')
-        if not rendered or not rendered.get('src','').startswith(base+'/store/assets/'):
-            errors.append('Store image missing: '+name)
-        elif name=='still' and not street.select_one(f'#store-threshold[href="{rendered["src"]}"]'):
-            errors.append('Street threshold must use the current room')
+    try:
+        validate_threshold(out,street,base)
+    except ValueError as error:
+        errors.append(str(error))
     for key,unit in [('revisions','entries'),('receipts','receipts')]:
         slots=ticket.select(f'[data-store-stat="{key}"]')
         if len(slots)!=1 or slots[0].get_text(strip=True)!=f'{stats[key]:,} {unit}':

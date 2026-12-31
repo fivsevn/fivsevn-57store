@@ -1,19 +1,14 @@
-:root { color-scheme:dark; background:#131415 }
-* { box-sizing:border-box }
-html,body { margin:0; background:#131415; overflow-x:clip; scrollbar-width:none; overscroll-behavior-x:none }
-html::-webkit-scrollbar,body::-webkit-scrollbar { display:none; width:0; height:0 }
-body { touch-action:pan-y pinch-zoom }
-.night-store { width:min(100%,920px); margin:auto }
-.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
-.room { position:relative; margin:0 }
-.room img { display:block; width:100%; height:auto; image-rendering:pixelated }
-#still { display:none }
-@media(prefers-reduced-motion: reduce) {
-  #motion:not(:target) { display:none }
-  #motion:not(:target) + #still { display:block }
+:root {
+  color-scheme: dark;
+  background: #131415;
+  color: #d8d8d8;
 }
-.room a { position:absolute; display:block; transform:translate(-50%,-50%); cursor:pointer; min-width:min(24px,7%); min-height:24px }
-.room a:focus-visible { outline:1px solid #6becae; outline-offset:2px }
-@media (pointer:coarse) {
-  .room a { min-height:32px }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  font: 14px/1.5 ui-monospace, monospace;
 }
+p { margin: 0 }

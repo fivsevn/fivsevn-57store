@@ -20,7 +20,7 @@ from head_metadata import compact_text, metadata_head, add_missing_metadata
 
 SITE_URL = 'https://57store.fivsevn.com'
 DESCRIPTIONS = {
-    'home':'五月七日便利店，保存日志、影像与片段的叙事空间。',
+    'home':'Under renovation',
     'street':'五月七日便利店门前的街道。左斜对面有一家小书店。',
     'receipt':'Receipt · 五月七日便利店的小票与店务记录。',
     'sys':'SYS · 五月七日便利店的系统日志。',
@@ -136,21 +136,17 @@ def render_body(post, board):
     return str(soup)
 
 
-def render_store(root):
-    """Validate both approved exports before replacing an existing build."""
-    root=Path(root)
-    home=BeautifulSoup((root/'store/page.html').read_text(),'html.parser')
-    for name,extension in [('motion','gif'),('still','png')]:
-        image=home.select_one(f'.room > img#{name}')
-        src=image.get('src','') if image else ''
-        if not re.fullmatch(r'/store/assets/room-[0-9a-f]{12}[.]'+extension,src):
-            raise ValueError('Invalid store image: '+name)
-        asset=root/src[1:]
-        if not asset.is_file():
-            raise ValueError('Missing store image: '+src)
-        if asset.stem!='room-'+digest(asset)[:12]:
-            raise ValueError('Store image and filename disagree: '+src)
-    return home
+def validate_threshold(root, street, base=''):
+    """The street still needs its own view through the doors during renovations."""
+    image=street.select_one('image#store-threshold')
+    src=image.get('href','') if image else ''
+    if not re.fullmatch(re.escape(base)+r'/store/assets/room-[0-9a-f]{12}[.]png',src):
+        raise ValueError('Invalid store image: '+src)
+    asset=root/src.removeprefix(base+'/')
+    if not asset.is_file():
+        raise ValueError('Missing store image: '+src)
+    if asset.stem!='room-'+digest(asset)[:12]:
+        raise ValueError('Store image and filename disagree: '+src)
 
 
 def build(root=ROOT, output=None, base_path=''):
@@ -160,7 +156,9 @@ def build(root=ROOT, output=None, base_path=''):
     if out==root or root.is_relative_to(out):raise ValueError('Unsafe output path')
     if out.is_relative_to(root) and out.relative_to(root).parts[0] in {'store','street','receipt','sys','cctv','cache','fragment','toilet','pi5','site-assets','site-data','scripts','templates','schemas','tests','.git'}:
         raise ValueError('Output overlaps a source directory')
-    home=render_store(root)
+    home=BeautifulSoup((root/'store/page.html').read_text(),'html.parser')
+    street=BeautifulSoup((root/'street/page.html').read_text(),'html.parser')
+    validate_threshold(root,street)
     posts=load_posts(root)
     public={board:[p for p in values if is_published(p['meta'])] for board,values in posts.items()}
     stats={'revisions':store_revisions(root),'receipts':sum(len(values) for values in public.values())}
@@ -255,7 +253,7 @@ def build(root=ROOT, output=None, base_path=''):
         html_class=' class="store-terminal-root"' if kind in {'sys','cctv'} else ''
         description=DESCRIPTIONS[kind]+(f' 第 {page_number} 页。' if page_number>1 else '')
         cover='site-assets/images/pages/57store/57store20260224f.webp'
-        image=SITE_URL+'/'+cover if (root/cover).is_file() else None
+        image=SITE_URL+'/'+cover if kind!='home' and (root/cover).is_file() else None
         image_alt='五月七日便利店'
         if post:
             meta=post['meta']
@@ -345,9 +343,6 @@ def build(root=ROOT, output=None, base_path=''):
         slots[0].string=f'{stats[key]:,} {unit}'
     save('/receipt/','receipt',receipt,'57store / receipt')
     save('/','home',home,'五月七日便利店 · 57store')
-    # Use the same view through the door as the one on the home page.
-    street=template('street/page.html')
-    street.select_one('#store-threshold')['href']=home.select_one('#still')['src']
     save('/street/','street',street,'街道 · 57store')
     save('/fragment/','fragment',template('fragment/page.html'),'57store / fragment')
     # Retained experiments keep their original body and scripts; enrich only their head.

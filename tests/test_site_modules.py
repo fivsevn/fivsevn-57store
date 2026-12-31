@@ -1,4 +1,4 @@
-"""Verify the new store entrance and relocated receipt without live services."""
+"""Verify the renovation notice and independent modules without live services."""
 from pathlib import Path
 import sys
 import unittest
@@ -24,21 +24,19 @@ class SiteModuleTests(unittest.TestCase):
     def page(self,route):
         return BeautifulSoup((self.root/'_site'/route/'index.html').read_text(),'html.parser')
 
-    def test_entrance_is_standalone_and_receipt_keeps_the_old_content(self):
+    def test_homepage_only_shows_the_renovation_notice(self):
         build(self.root,base_path='/preview');check(self.root,base_path='/preview')
-        entrance=self.page('');ticket=self.page('receipt')
+        entrance=self.page('')
         self.assertEqual(entrance.title.get_text(),'五月七日便利店 · 57store')
         self.assertEqual(entrance.select_one('link[rel=canonical]')['href'],SITE_URL+'/')
+        self.assertEqual(entrance.body.decode_contents().strip(),'<p>Under renovation</p>')
+        self.assertEqual([urlsplit(a['href']).path for a in entrance.select('link[rel=stylesheet]')],['/preview/store/style.css'])
+        self.assertEqual(entrance.select_one('meta[name=theme-color]')['content'],'#131415')
+
+    def test_receipt_keeps_the_old_content(self):
+        build(self.root,base_path='/preview')
+        ticket=self.page('receipt')
         self.assertEqual(ticket.select_one('link[rel=canonical]')['href'],SITE_URL+'/receipt/')
-        self.assertFalse(entrance.select('.wp-site-blocks, .store-terminal-header'))
-        self.assertEqual([(a['data-object'],a['href']) for a in entrance.select('a[href]')],[
-            ('entrance','/preview/street/'),('receipt','/preview/receipt/'),
-            ('flux','https://flux.fivsevn.com/'),('savour','https://savour.fivsevn.com/'),
-            ('sys','/preview/sys/'),
-        ])
-        self.assertTrue(all(a.get('aria-label') for a in entrance.select('a[href]')))
-        self.assertFalse(entrance.select('svg, button, dialog, script[src]'))
-        self.assertFalse(entrance.select('[data-store-stat]'))
         self.assertTrue(ticket.select_one('.wp-site-blocks'))
         self.assertIn('receipt printer: warming up…',ticket.get_text())
         self.assertEqual(len(ticket.select('[data-store-stat]')),2)
@@ -53,14 +51,13 @@ class SiteModuleTests(unittest.TestCase):
     def test_street_and_entrance_share_the_project_prefix(self):
         build(self.root,base_path='/preview')
         street=self.page('street')
-        self.assertEqual(self.page('').select_one('a[data-object="entrance"]')['href'],'/preview/street/')
         self.assertEqual(street.select_one('a.return-store')['href'],'/preview/')
         self.assertEqual(street.select_one('link[rel=canonical]')['href'],SITE_URL+'/street/')
         self.assertEqual([urlsplit(a['href']).path for a in street.select('link[rel=stylesheet]')],['/preview/street/style.css'])
         self.assertEqual(len(street.select('svg.bookshop')),1)
         self.assertIsNotNone(street.select_one('svg.bookshop .shop-sign[aria-label="book"]'))
         self.assertFalse(street.select('details, #bookseller'))
-        self.assertEqual(street.select_one('image#store-threshold')['href'],self.page('').select_one('#still')['src'])
+        self.assertEqual(street.select_one('image#store-threshold')['href'],'/preview/store/assets/room-5a2f0073c51e.png')
         self.assertFalse(street.select('.wp-site-blocks, .store-terminal-header, script[src]'))
         sitemap=ElementTree.parse(self.root/'_site/sitemap.xml')
         self.assertIn(SITE_URL+'/street/',[node.text for node in sitemap.findall('{*}url/{*}loc')])
@@ -95,38 +92,29 @@ class SiteModuleTests(unittest.TestCase):
                 self.assertEqual([a.get('href') for a in header.select('a[href*="receipt"]')],[])
                 self.assertEqual(len(header.select('a[href="/preview/"]')),1)
 
-    def test_missing_room_image_fails_before_replacing_the_previous_build(self):
+    def test_invalid_street_threshold_fails_before_replacing_the_previous_build(self):
         build(self.root)
         previous=(self.root/'_site/build-receipt.json').read_bytes()
-        for image in self.page('').select('figure.room > img'):
-            with self.subTest(image=image['id']):
-                path=self.root/urlsplit(image['src']).path.lstrip('/')
-                data=path.read_bytes()
-                path.unlink()
-                with self.assertRaisesRegex(ValueError,'Missing store image'):build(self.root)
-                self.assertEqual((self.root/'_site/build-receipt.json').read_bytes(),previous)
-                path.write_bytes(data)
+        path=self.root/self.page('street').select_one('image#store-threshold')['href'].lstrip('/')
+        data=path.read_bytes()
+        path.unlink()
+        with self.assertRaisesRegex(ValueError,'Missing store image'):build(self.root)
+        self.assertEqual((self.root/'_site/build-receipt.json').read_bytes(),previous)
+        path.write_bytes(data+b'changed')
+        with self.assertRaisesRegex(ValueError,'Store image and filename disagree'):build(self.root)
+        self.assertEqual((self.root/'_site/build-receipt.json').read_bytes(),previous)
 
-    def test_room_uses_the_same_projection_and_link_color_in_both_motion_modes(self):
+    def test_street_threshold_keeps_the_original_still(self):
         (self.root/'store/scene.py').write_text('raise AssertionError("Model code is not a runtime asset")\n')
         build(self.root,base_path='/preview')
-        images=self.page('').select('main.night-store > figure.room > img')
-        self.assertEqual([img['id'] for img in images],['motion','still'])
-        for img,extension in zip(images,['gif','png']):
-            with self.subTest(image=img['id']):
-                self.assertTrue(img.get('alt'))
-                self.assertEqual((img['width'],img['height']),('672','1708'))
-                path=urlsplit(img['src']).path
-                self.assertRegex(path,r'^/preview/store/assets/room-[a-f0-9]+\.'+extension+'$')
-                asset=path.removeprefix('/preview/')
-                output=self.root/'_site'/asset
-                self.assertEqual(output.read_bytes(),(self.root/asset).read_bytes())
-                with Image.open(output) as room:
-                    self.assertEqual(room.size,(672,1708))
-                    self.assertEqual(room.n_frames>1,img['id']=='motion')
-                    rgb=room.convert('RGB')
-                    for point in [(426,437),(312,742)]:  # Freezer packet and noodle cup lid.
-                        self.assertEqual(rgb.getpixel(point),(107,236,174))
+        img=self.page('street').select_one('image#store-threshold')
+        self.assertEqual((img['width'],img['height']),('672','1708'))
+        asset=img['href'].removeprefix('/preview/')
+        output=self.root/'_site'/asset
+        self.assertEqual(output.read_bytes(),(self.root/asset).read_bytes())
+        with Image.open(output) as room:
+            self.assertEqual(room.size,(672,1708))
+            self.assertEqual(room.n_frames,1)
 
     def test_source_module_directories_cannot_be_replaced_by_a_build(self):
         for module in ('store','street','receipt'):

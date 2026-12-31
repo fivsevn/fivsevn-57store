@@ -30,32 +30,32 @@ test('Store browser QA',{skip:!preview,timeout:120000},async t=>{
   const origin='http://127.0.0.1:'+server.address().port;
   const browser=await chromium.launch({headless:true});
   t.after(()=>browser.close());
-  const open=async(options={})=>{
-    const context=await browser.newContext(options),page=await context.newPage(),errors=[];
-    page.on('pageerror',error=>errors.push(error.message));
-    await page.goto(origin+'/',{waitUntil:'networkidle'});
-    return {context,page,errors};
+  const assertNotice=async page=>{
+    assert.equal(await page.locator('body.store-home').count(),1);
+    assert.equal(await page.evaluate(()=>document.body.innerHTML.trim()),'<p>Under renovation</p>');
+    const notice=page.locator('body > p');
+    assert.ok(await notice.isVisible());
+    const position=await notice.evaluate(p=>{
+      const range=document.createRange();
+      range.selectNodeContents(p);
+      const box=range.getBoundingClientRect();
+      return {lines:range.getClientRects().length, dx:box.x+(box.width-innerWidth)/2, dy:box.y+(box.height-innerHeight)/2};
+    });
+    assert.equal(position.lines,1);
+    assert.ok(Math.abs(position.dx)<=2 && Math.abs(position.dy)<=3,'The notice is centered in the viewport');
+    assert.deepEqual(await page.evaluate(()=>[...document.styleSheets].map(sheet=>new URL(sheet.href).pathname)),['/store/style.css']);
+    assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).backgroundColor),'rgb(19, 20, 21)');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth && document.documentElement.scrollHeight<=innerHeight),true);
   };
 
-  // Native coordinates in the two 672 × 1708 renders, independent of the CSS boxes.
-  const targets=[
-    ['entrance','/street/',341,99],
-    ['receipt','/receipt/',128,347],
-    ['flux','https://flux.fivsevn.com/',426,437],
-    ['savour','https://savour.fivsevn.com/',312,742],
-    ['sys','/sys/',198,1428],
-  ];
-
   for(const [width,height] of [[320,568],[375,667],[768,1024],[1440,900]]){
-    await t.test(`Street round trip at ${width}px`,async t=>{
+    await t.test(`Street and its return link at ${width}px`,async t=>{
       const context=await browser.newContext({viewport:{width,height},javaScriptEnabled:width!==320});
       t.after(()=>context.close());
       const page=await context.newPage();
-      await page.goto(origin+'/');
-      const still=await page.locator('#still').getAttribute('src');
-      await Promise.all([page.waitForURL(origin+'/street/'),page.locator('a[data-object="entrance"]').click()]);
+      await page.goto(origin+'/street/');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'No horizontal overflow on the street');
-      assert.equal(await page.locator('image#store-threshold').getAttribute('href'),still,'The street shows the same room at its threshold');
+      assert.equal(await page.locator('image#store-threshold').getAttribute('href'),'/store/assets/room-5a2f0073c51e.png','The street retains its own threshold image');
       const door=page.locator('svg.bookshop');
       assert.ok(await door.locator('.shop-sign[aria-label="book"]').isVisible(),'The lowercase book sign is visible');
       assert.equal(await page.locator('.road').count(),0,'No roadway separates the two buildings');
@@ -71,97 +71,41 @@ test('Store browser QA',{skip:!preview,timeout:120000},async t=>{
       assert.ok(doorHeight>=.12 && doorHeight<=.17,'The single door height is 12–17% of the scene width');
       assert.ok(gap>=.30 && gap<=.40,'The gap between doors spans 30–40% of the scene width');
       await Promise.all([page.waitForURL(origin+'/'),page.locator('a.return-store').click()]);
-      assert.equal(await page.locator('body.store-home').count(),1);
+      await assertNotice(page);
     });
 
-    await t.test(`Room links, artwork and keyboard at ${width}px`,async t=>{
-      const {context,page,errors}=await open({viewport:{width,height},reducedMotion:'reduce'});
+    await t.test(`Centered renovation notice at ${width}px`,async t=>{
+      const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce'});
       t.after(()=>context.close());
-      assert.equal(await page.locator('h1').innerText(),'57STORE ゴナナストア');
-      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'No horizontal overflow');
-      const scrolling=await page.evaluate(()=>({
-        scrollbar:getComputedStyle(document.documentElement).scrollbarWidth,
-        webkit:CSS.supports('selector(::-webkit-scrollbar)'),
-        webkitDisplay:getComputedStyle(document.documentElement,'::-webkit-scrollbar').display,
-        vertical:document.documentElement.scrollHeight>innerHeight
-      }));
-      assert.equal(scrolling.scrollbar,'none','The document scrollbar stays hidden');
-      if(scrolling.webkit)assert.equal(scrolling.webkitDisplay,'none','The WebKit scrollbar also stays hidden');
-      await page.mouse.move(width/2,height/2);
-      await page.mouse.wheel(500,0);await page.waitForTimeout(80);
-      assert.equal(await page.evaluate(()=>scrollX),0,'Horizontal wheel input cannot move the page sideways');
-      if(scrolling.vertical){
-        await page.mouse.wheel(0,240);
-        await page.waitForFunction(()=>scrollY>0,null,{timeout:3000});
-        assert.equal(await page.evaluate(()=>scrollX),0,'Vertical wheel input only moves the page vertically');
-        await page.waitForTimeout(100);
-        await page.evaluate(()=>scrollTo(0,0));
-        await page.waitForFunction(()=>scrollY===0);
-      }
-      const room=page.locator('main.night-store > figure.room');
-      assert.equal(await room.locator('img').count(),2);
-      assert.equal(await page.locator('button, dialog, #room-note, [data-note-title]').count(),0);
-      assert.equal(await room.locator('a').count(),targets.length);
-      for(const [id,ext] of [['motion','gif'],['still','png']]){
-        const image=room.locator('img#'+id);
-        assert.equal(await image.isVisible(),id==='still');
-        assert.match(await image.getAttribute('src'),/^\/store\/assets\/room-[a-f\d]+\.(?:gif|png)$/i);
-        assert.equal(path.extname(await image.getAttribute('src')),'.'+ext);
-        assert.deepEqual(await image.evaluate(el=>[el.naturalWidth,el.naturalHeight]),[672,1708]);
-      }
-      // Scroll the *artwork* point into view. A misplaced yet clickable link must fail.
-      const objectAt=([x,y])=>page.evaluate(([x,y])=>{
-        const image=document.querySelector('.room img#still');
-        const box=image.getBoundingClientRect();
-        window.scrollBy(0,box.top+box.height*y/1708-innerHeight/2);
-        const after=image.getBoundingClientRect();
-        return document.elementFromPoint(after.left+after.width*x/672,after.top+after.height*y/1708)
-          ?.closest('a,button')?.dataset.object || null;
-      },[x,y]);
-      for(const [key,href,x,y] of targets){
-        const link=room.locator('a[data-object="'+key+'"]');
-        assert.equal(await link.getAttribute('href'),href);
-        assert.ok(await link.getAttribute('aria-label'));
-        assert.equal(await objectAt([x,y]),key,'Exposed artwork hotspot: '+key);
-        await page.keyboard.press('Tab');
-        assert.equal(await link.evaluate(el=>el===document.activeElement),true,'Tab order: '+key);
-        assert.notEqual(await link.evaluate(el=>getComputedStyle(el).outlineStyle),'none');
-      }
-      for(const point of [[467,435],[506,435],[286,748],[336,748],[311,708],[580,1110],[156,1318]]){
-        assert.equal(await objectAt(point),null,'Other products and fixtures are inert at '+point);
-      }
-      assert.deepEqual(errors,[]);
+      const page=await context.newPage(),images=[];
+      page.on('request',request=>{if(request.resourceType()==='image')images.push(request.url())});
+      await page.goto(origin+'/');
+      await assertNotice(page);
+      await page.goto(origin+'/#motion');
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await assertNotice(page);
+      assert.deepEqual(images,[]);
     });
   }
 
-  await t.test('Green products navigate by touch without contacting external sites',async t=>{
-    const {context,page}=await open({viewport:{width:375,height:667},hasTouch:true});
-    t.after(()=>context.close());
-    await context.route('https://*.fivsevn.com/**',route=>route.fulfill({status:200,contentType:'text/html',body:'OK'}));
-    for(const [key,href,x,y] of targets.filter(([,url])=>url.startsWith('https:'))){
-      await page.goto(origin+'/');
-      const image=page.locator('#motion');
-      assert.equal(await image.isVisible(),true);
-      const box=await image.boundingBox();
-      await Promise.all([page.waitForURL(href),page.touchscreen.tap(box.x+box.width*x/672,box.y+box.height*y/1708)]);
-      assert.equal(page.url(),href,key);
-    }
-  });
-
-  await t.test('Receipt and SYS navigate directly, with CCTV reached inside SYS',async t=>{
-    const {context,page,errors}=await open({viewport:{width:375,height:667}});
-    t.after(()=>context.close());
-    assert.deepEqual(await page.locator('.room a[href]').evaluateAll(anchors=>anchors.map(a=>a.getAttribute('href')).sort()),targets.map(([,href])=>href).sort());
-    assert.equal(await page.locator('[data-object="cctv"], .room-console').count(),0,'The office has one directly linked computer');
-    for(const destination of ['/receipt/','/sys/']){
-      await page.goto(origin+'/',{waitUntil:'networkidle'});
-      await Promise.all([page.waitForURL(origin+destination),page.locator(`.room a[href="${destination}"]`).click()]);
-      assert.ok(await page.locator('body').innerText());
-    }
-    await Promise.all([page.waitForURL(origin+'/cctv/'),page.locator('.store-module-select a[href="/cctv/"]').click()]);
-    assert.equal(await page.locator('body.store-cctv').count(),1,'The existing terminal selector retains CCTV access');
-    assert.deepEqual(errors,[]);
-  });
+  for(const javaScriptEnabled of [true,false]){
+    await t.test(`Receipt, SYS and CCTV by direct URL (JS ${javaScriptEnabled})`,async t=>{
+      const context=await browser.newContext({javaScriptEnabled,viewport:{width:375,height:667}});
+      t.after(()=>context.close());
+      await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+      const page=await context.newPage(),errors=[];
+      page.on('pageerror',error=>errors.push(error.message));
+      for(const module of ['receipt','cctv','sys']){
+        await page.goto(origin+'/'+module+'/');
+        assert.ok(await page.locator('body.store-'+module).innerText());
+        const exit=module==='receipt'?'a.receipt-store-return':'.store-session a';
+        assert.equal(await page.locator(exit).getAttribute('href'),'/');
+      }
+      await Promise.all([page.waitForURL(origin+'/cctv/'),page.locator('.store-module-select a[href="/cctv/"]').click()]);
+      assert.equal(await page.locator('body.store-cctv').count(),1);
+      assert.deepEqual(errors,[]);
+    });
+  }
 
   await t.test('Links lose underlines while their individual authored colors remain',async t=>{
     const context=await browser.newContext({viewport:{width:375,height:667}});
@@ -230,30 +174,4 @@ test('Store browser QA',{skip:!preview,timeout:120000},async t=>{
     }
   });
 
-  await t.test('Reduced motion uses a still image unless the motion fragment is present',async t=>{
-    const {context,page}=await open({viewport:{width:375,height:667},reducedMotion:'reduce'});
-    t.after(()=>context.close());
-    const visible=()=>page.locator('.room img:visible').evaluateAll(images=>images.map(image=>image.id));
-    assert.deepEqual(await visible(),['still']);
-    await page.goto(origin+'/#motion');
-    assert.deepEqual(await visible(),['motion']);
-    await page.goto(origin+'/');
-    assert.deepEqual(await visible(),['still']);
-    await page.emulateMedia({reducedMotion:'no-preference'});
-    assert.deepEqual(await visible(),['motion']);
-  });
-
-  await t.test('Direct SYS and its CCTV selector work without JavaScript',async t=>{
-    const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:667}});
-    t.after(()=>context.close());
-    const page=await context.newPage();await page.goto(origin+'/');
-    assert.equal(await page.locator('.room button').count(),0);
-    assert.equal(await page.locator('.room a[href="/cctv/"]').count(),0);
-    for(const destination of ['/receipt/','/sys/']){
-      await page.goto(origin+'/');
-      await Promise.all([page.waitForURL(origin+destination),page.locator(`.room a[href="${destination}"]`).click()]);
-    }
-    await Promise.all([page.waitForURL(origin+'/cctv/'),page.locator('.store-module-select a[href="/cctv/"]').click()]);
-    assert.equal(await page.locator('body.store-cctv').count(),1);
-  });
 });
