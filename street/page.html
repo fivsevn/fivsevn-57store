@@ -1,115 +1,22 @@
-<main class="street">
+<main id="motion" class="street">
   <h1 class="visually-hidden">街道</h1>
   <figure class="block" aria-describedby="street-description">
-    <svg class="night" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 920" role="img" aria-label="寂静的街道。近处是五月七日便利店，左斜对面的小书店里还亮着灯。">
-      <defs>
-        <clipPath id="threshold-cut">
-          <path d="M255 765h130v10h182v110h12l24 1600H54L31 885h12V775h212z"/>
-        </clipPath>
-        <pattern id="slabs" width="108" height="90" patternUnits="userSpaceOnUse">
-          <path fill="#293135" d="M0 0h108v90H0z"/>
-          <path fill="#1c2427" d="M0 0h2v90H0z"/>
-        </pattern>
-        <path id="curb" fill="#445055" d="M-2100 392h4840v4h-4840z"/>
-        <g id="water" fill="currentColor">
-          <path opacity=".22" d="M0 1h78l-21 13H13zM31 19h49l-16 6H27zM7 31h48l-14 4H28z"/>
-          <path class="flicker" d="M12 3h38l-11 3H17zM28 9h34l-8 2H22zM12 19h17l-4 2H6zM34 24h28l3 2H32zM21 31h21l-5 2H19zM31 42h16l-10 2H29zM18 53h8v1h-9z"/>
-        </g>
-        <g id="drop" fill="none" stroke="currentColor" stroke-width="1.5">
-          <ellipse class="ripple" rx="17" ry="8"/>
-          <ellipse class="ripple second" rx="10" ry="5"/>
-        </g>
-      </defs>
-
-      <!-- The roadway continues beyond both ends of the viewport. -->
-      <g id="cross-street">
-        <path fill="#1b2226" d="M-2100 201h4840v700h-4840z"/>
-        <path fill="none" stroke="#667070" stroke-dasharray="90 162" stroke-width="6" d="M-1992 548h4840"/>
-        <g class="north">
-          <path fill="#101416" d="M-2100 -100h4840v407h-4840z"/>
-          <path fill="url(#slabs)" d="M-2100 307h4840v86h-4840z"/>
-          <use href="#curb"/>
-          <path fill="#101517" d="M-2100 396h4840v10h-4840z"/>
-          <path stroke="#3b474c" stroke-width="3" d="M-2100 423h4840"/>
-        </g>
-        <g class="south">
-          <path fill="#101416" d="M-2100 765h4840v665h-4840z"/>
-          <path fill="url(#slabs)" d="M-2100 696h4840v73h-4840z"/>
-          <use href="#curb" y="301"/>
-          <path fill="#101517" d="M-2100 685h4840v8h-4840z"/>
-          <path stroke="#3b474c" stroke-width="3" d="M-2100 669h4840"/>
-          <g color="#55efc1">
-            <path fill="currentColor" opacity=".10" d="M250 760l53-56h82l-4 56z"/>
-            <use href="#water" transform="translate(251 686) scale(1.75 -1.24)" opacity=".47"/>
-            <use href="#drop" x="365" y="648" class="last-drop"/>
-          </g>
-        </g>
-      </g>
-
-      <!-- The building, its shadow and the reflection move as a unit. -->
-      <g class="north far-side">
-        <path fill="#080d0e" opacity=".74" d="M74 319l60-54h109l117 48-49 19H118z"/>
-        <g color="#f0bd79">
-          <path fill="currentColor" opacity=".21" d="M107 319h65l-30 60H58z"/>
-          <path fill="currentColor" opacity=".13" d="M107 319l22 60H58z"/>
-          <use href="#water" transform="translate(63 405) scale(1.14 1.37)" opacity=".56"/>
-          <use href="#drop" x="109" y="447" class="first-drop"/>
-        </g>
-        <!-- A hardback standing on its tail. Front cover, page block and back board. -->
-        <g id="bookseller">
-          <path fill="#405858" d="M81 88l53-47h106v231l-53 47H81z"/>
-          <path fill="#274141" d="M177 86l57-45h8v232l-54 46h-11z"/>
-          <path fill="#53605c" d="M178 93l54-46v226l-54 45z"/>
-          <path fill="#344444" d="M178 251l54-151v173l-54 45z"/>
-          <path fill="#465856" d="M215 174l17-52v151l-17 14z"/>
-          <path fill="#6f7d73" d="M178 93l54-46v7l-54 46z"/>
-          <path fill="#8d9b8e" d="M78 88l54-49h110l-53 49z"/>
-          <path fill="#c7c8af" d="M86 84l46-40h99l-48 40z"/>
-          <path fill="#ece6c6" d="M86 84l46-40h52l-42 40z"/>
-          <path fill="#66847a" d="M74 88l53-47 7-2h14L96 88z"/>
-          <path fill="#314e4c" d="M74 88h115v231H74z"/>
-          <path fill="#3c5c59" d="M74 88h115L74 280z"/>
-          <path fill="#56736a" d="M74 88h17v231H74z"/>
-          <path fill="#213b3b" d="M91 88h6v231h-6z"/>
-          <path fill="#7a9281" d="M74 88h115v3H74z"/>
-          <path fill="#223738" d="M183 91h6v228h-6z"/>
-          <!-- Ribbon, folded over the head. -->
-          <path fill="#df7950" d="M151 88l47-44h15l-46 44z"/>
-          <path fill="#bd5133" d="M151 88h16v51l-8-8-8 8z"/>
-          <text class="lettering" x="123" y="147" text-anchor="middle" font-size="29" font-weight="600" fill="#f0dfb3">書<tspan x="123" dy="36">店</tspan></text>
-          <path fill="#152324" d="M99 224h81v95H99z"/>
-          <path fill="#725a3b" d="M105 232h70v79h-70z"/>
-          <path fill="#f4c779" d="M113 232h62v76h-62z"/>
-          <path fill="#ffdf98" d="M113 232h62l-62 66z"/>
-          <path fill="#322f25" d="M103 278h70v6h-70zM106 284h69v28h-69z"/>
-          <path fill="#c78a4f" d="M115 284h57l-57 12z"/>
-          <path fill="#0f1b1d" d="M84 229h95l10-12v5l-10 12H84z"/>
-          <path fill="#678880" d="M94 217h95l-10 12H84z"/>
-          <g transform="translate(143 269)">
-            <path fill="#865130" d="M-22-4l22 6 22-6v6L0 8l-22-6z"/>
-            <path fill="#fff6cc" d="M-20-10l12 1 8 5v8L-20-2z"/>
-            <path fill="#e1bd81" d="M0-4l8-5 12-1v8L0 4z"/>
-            <path class="turn-page" fill="#fffce5" d="M0-4l7-7 11-3v8L0 4z"/>
-          </g>
-          <path fill="#141e20" d="M196 232l29-25v81l-29 25z"/>
-          <path fill="#886544" d="M200 235l21-18v69l-21 18z"/>
-          <path fill="#d5a465" d="M205 236l16-13v60l-16 14z"/>
-          <path fill="#71472e" d="M207 268l5-4v3l-5 5z"/>
-          <path fill="#6a726a" d="M196 308l29-25h14l-29 25z"/>
-          <path fill="#313c3d" d="M210 308l29-25v5l-29 25z"/>
-          <path fill="#4a5451" d="M196 308h14v5h-14z"/>
-        </g>
-      </g>
-
-      <!-- South side, looking back through the cutaway of the same sliding door. -->
-      <g id="night-shop" class="south">
-        <image id="store-threshold" clip-path="url(#threshold-cut)" x="-21" y="731" width="672" height="1708" style="image-rendering:pixelated"/>
-      </g>
-    </svg>
+    <div class="road" role="img" aria-label="寂静的街道。近处是五月七日便利店，左斜对面的小书店里还亮着灯。"></div>
+    <img class="lamp" src="/street/assets/lamp.png" alt="">
+    <img class="bicycle" src="/street/assets/bicycle.png" alt="">
+    <i class="water north" aria-hidden="true"></i>
+    <i class="water south" aria-hidden="true"></i>
     <details class="bookshop">
-      <summary aria-label="看看左斜对面的书店"><span class="visually-hidden">书店</span></summary>
-      <p class="shop-note"><strong>书店</strong>门锁着。里面有人翻了一页书。</p>
+      <summary aria-label="看看左斜对面的书店">
+        <img id="bookseller" src="/street/assets/book.png" alt="书店">
+        <i class="leaf" aria-hidden="true"></i>
+      </summary>
+      <p class="shop-note"><img src="/street/assets/note.png" alt="书店　门锁着。里面有人翻了一页书。"></p>
     </details>
+    <svg class="threshold" viewBox="0 0 672 1708" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <image id="store-threshold" width="672" height="1708"/>
+      <rect class="sensor" x="334" y="54" width="12" height="4"/>
+    </svg>
     <a class="return-store" href="/" aria-label="从自动门回到五月七日便利店"><span class="visually-hidden">返回 57store</span></a>
     <figcaption id="street-description" class="visually-hidden">雨停后，门还会开。点左上方的书店可以查看门内的动静，点下方的自动门回到便利店。</figcaption>
   </figure>

@@ -58,7 +58,10 @@ test('Store browser QA',{skip:!preview,timeout:120000},async t=>{
       assert.equal(await page.locator('image#store-threshold').getAttribute('href'),still,'The street shows the same room at its threshold');
       const shop=page.locator('details.bookshop');
       const door=shop.locator('summary');
-      const facade=await page.locator('#bookseller').boundingBox();
+      // The transparent margin and cast shadow extend past the physical facade.
+      const artwork=page.locator('img#bookseller');
+      assert.deepEqual(await artwork.evaluate(i=>[i.naturalWidth,i.naturalHeight]),[384,430]);
+      const facade=await door.boundingBox();
       const entrance=await page.locator('a.return-store').boundingBox();
       assert.ok(facade.x>=0 && facade.y>=0 && facade.height>facade.width,'The narrow shop stays in frame');
       assert.ok(facade.x+facade.width<entrance.x+entrance.width/2 && facade.y+facade.height<entrance.y,'The shop sits diagonally across from the doors');
