@@ -45,7 +45,7 @@ Source for [57store.fivsevn.com](https://57store.fivsevn.com/), a narrative exte
 
 | Public route | Editable source | Purpose |
 |---|---|---|
-| `/` | `store/page.html`, `store/scene.py` | Standalone store with an exit to the street, receipt and SYS, with CCTV inside SYS |
+| `/` | `store/page.html`, `store/style.css`, `store/assets/` | Room with links to the street, receipt, Flux, Savour and SYS |
 | `/street/` | `street/page.html`, `street/style.css` | The street outside the automatic doors, with a small bookshop diagonally across the road and a way back into the store |
 | `/receipt/` | `receipt/page.html` | Original night-store receipt and its navigation |
 | `/fragment/` | `fragment/page.html` | Independent image page |
@@ -57,11 +57,11 @@ Source for [57store.fivsevn.com](https://57store.fivsevn.com/), a narrative exte
 
 Receipt layout and labels are editable in `receipt/page.html`; this is the original receipt source moved into its own module. Its return link belongs to the opening `// store.rs` comment, before the printer status and outside the printed ticket. Two counters are calculated during every build: **STORE LOG / 店务记录** displays one entry per commit reachable from the checked-out Git revision, including automated publication commits; **RECEIPTS PRINTED / 累计出单** counts published, public SYS and CCTV entries. Cache messages, drafts and hidden entries are excluded. Statistics are generated only in the build output and require a complete Git checkout (`git fetch --unshallow` for a shallow clone). The existing push and scheduled deployments refresh both values without a visitor-tracking service.
 
-CCTV artwork, the signed shortcut, boot capsule, room assets and Raspberry Pi application remain available for their existing uses. Cache, Fragment, Toilet and the Pi frontend retain their direct routes. The entrance has its own frame, `store/style.css` and `store/visit.js`; it does not use the receipt's WordPress frame. The static Pi prototype retains its seeded fallbacks; its Flask `/api/` services still require the separate Pi application.
+CCTV artwork, the signed shortcut, boot capsule, room assets and Raspberry Pi application remain available for their existing uses. Cache, Fragment, Toilet and the Pi frontend retain their direct routes. The entrance has its own frame and stylesheet in `store/`. The static Pi prototype retains its seeded fallbacks; its Flask `/api/` services still require the separate Pi application.
 
 See the [store scene guide](store/README.md) for its layout, code-drawn fixtures, reduced-motion behavior and real-browser checks.
 
-`store/scene.py` exposes `render()`, returning the strings `svg`, `controls` and `description`. The build fills the three matching `{{scene_*}}` slots in `store/page.html`; the description is plain text. The street template reuses the entrance and front fixtures from the rendered room in `#store-threshold`. Its own inline SVG draws the pavement, street and bookshop. Only runtime CSS, JavaScript and `assets/` are copied from page modules. Source templates and Python renderers stay out of the public output.
+The homepage uses a 672 × 1708 animated GIF and a static PNG with identical dimensions. Both share the five native links in `store/page.html`. The street uses the same PNG for the view through the automatic doors. The build publishes only site assets and runtime files. The private artwork project stays outside the repository.
 
 ## Publish and edit
 
@@ -104,7 +104,7 @@ Use the same `--base-path /fivsevn-57store` on build and check for a project-pat
 
 | Directory | Responsibility |
 |---|---|
-| `store/` | Standalone entrance template, scene renderer and visit controls |
+| `store/` | Entrance template, image exports and link layout |
 | `street/` | Standalone street scene and local styles |
 | `receipt/` | Receipt source, styles and icons |
 | `templates/`, `site-assets/` | Common frame, shared terminal header, shared styles, fonts and metadata cover |

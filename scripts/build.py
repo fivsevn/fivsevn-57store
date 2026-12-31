@@ -9,7 +9,6 @@ import html
 import json
 from pathlib import Path, PurePosixPath
 import re
-import runpy
 import shutil
 import subprocess
 from urllib.parse import quote, urlsplit, urlunsplit
@@ -138,20 +137,20 @@ def render_body(post, board):
 
 
 def render_store(root):
-    """Fill the store's body fragment with its deterministic local scene."""
+    """Validate both approved exports before replacing an existing build."""
     root=Path(root)
-    renderer=runpy.run_path(str(root/'store/scene.py')).get('render')
-    if not callable(renderer):raise ValueError('Store scene needs a render() function')
-    scene=renderer()
-    if not isinstance(scene,dict) or any(not isinstance(scene.get(key),str) for key in ('svg','controls','description')):
-        raise ValueError('Store render() must return svg, controls and description strings')
-    source=(root/'store/page.html').read_text()
-    for key in ('svg','controls','description'):
-        slot='{{scene_'+key+'}}'
-        if source.count(slot)!=1:raise ValueError('Store page needs one scene slot: '+key)
-        source=source.replace(slot,html.escape(scene[key]) if key=='description' else scene[key])
-    if re.search(r'{{\s*scene_',source):raise ValueError('Unknown store scene slot')
-    return BeautifulSoup(source,'html.parser')
+    home=BeautifulSoup((root/'store/page.html').read_text(),'html.parser')
+    for name,extension in [('motion','gif'),('still','png')]:
+        image=home.select_one(f'.room > img#{name}')
+        src=image.get('src','') if image else ''
+        if not re.fullmatch(r'/store/assets/room-[0-9a-f]{12}[.]'+extension,src):
+            raise ValueError('Invalid store image: '+name)
+        asset=root/src[1:]
+        if not asset.is_file():
+            raise ValueError('Missing store image: '+src)
+        if asset.stem!='room-'+digest(asset)[:12]:
+            raise ValueError('Store image and filename disagree: '+src)
+    return home
 
 
 def build(root=ROOT, output=None, base_path=''):
@@ -249,8 +248,8 @@ def build(root=ROOT, output=None, base_path=''):
             path=root/resource;version='?v='+digest(path)[:12]
             styles.append(f'<link rel="stylesheet" href="{base}/{resource}{version}">')
         script=''
-        if kind in {'home','cache'}:
-            resource='store/visit.js' if kind=='home' else 'cache/reveal.js'
+        if kind=='cache':
+            resource='cache/reveal.js'
             source=root/resource;version='?v='+digest(source)[:12]
             script=f'<script src="{base}/{resource}{version}" defer></script>'
         html_class=' class="store-terminal-root"' if kind in {'sys','cctv'} else ''
@@ -346,15 +345,9 @@ def build(root=ROOT, output=None, base_path=''):
         slots[0].string=f'{stats[key]:,} {unit}'
     save('/receipt/','receipt',receipt,'57store / receipt')
     save('/','home',home,'五月七日便利店 · 57store')
-    # Keep the corner of the store visible from across the street in sync
-    # with the interior. Preserve its depth ordering, without its controls.
+    # Use the same view through the door as the one on the home page.
     street=template('street/page.html')
-    threshold=street.select_one('#store-threshold')
-    front={'entrance','ground','shell','camera','mat','clerk','reader','hotcase',
-           'microwave','magazines','baskets','umbrellas','receipt'}
-    for part in home.svg.find_all(['g','text'],recursive=False):
-        if part.name=='text' or part.get('data-owner') in front:
-            threshold.append(deepcopy(part))
+    street.select_one('#store-threshold')['href']=home.select_one('#still')['src']
     save('/street/','street',street,'街道 · 57store')
     save('/fragment/','fragment',template('fragment/page.html'),'57store / fragment')
     # Retained experiments keep their original body and scripts; enrich only their head.

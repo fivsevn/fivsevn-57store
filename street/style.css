@@ -53,10 +53,6 @@ summary:focus-visible, .return-store:focus-visible { outline: 2px solid #55efc1;
 }
 .shop-note strong { display: block; color: #ffd793; font-weight: 400; }
 @media (prefers-reduced-motion: no-preference) {
-  .sensor { animation: sensor 4s steps(1) infinite; }
-  .door-l, .door-r { transition: transform .44s steps(12); }
-  .block:has(.return-store:is(:hover,:focus-visible,:active)) .door-l { transform: translateX(-57px); }
-  .block:has(.return-store:is(:hover,:focus-visible,:active)) .door-r { transform: translateX(57px); }
   .turn-page { transform-box: fill-box; transform-origin: left bottom; }
   .block:has(details[open]) .turn-page { animation: leaf-turn .8s steps(14) both; }
   .bookshop[open] .shop-note { animation: note-in .25s .4s both; }
@@ -73,7 +69,6 @@ summary:focus-visible, .return-store:focus-visible { outline: 2px solid #55efc1;
   100% { transform: scaleX(-1); }
 }
 @keyframes note-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes sensor { 0%, 90% { opacity: 1; } 91%, 99% { opacity: .45; } }
 @keyframes shine { 0%, 100% { opacity: .55; } 50% { opacity: .32; } }
 @keyframes ring {
   0% { opacity: .8; transform: scale(.12); }

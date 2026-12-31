@@ -6,9 +6,10 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
 from bs4 import BeautifulSoup
+from PIL import Image
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from build import build, render_store, SITE_URL
+from build import build, SITE_URL
 from check import check
 import test_build as fixtures
 
@@ -30,9 +31,13 @@ class SiteModuleTests(unittest.TestCase):
         self.assertEqual(entrance.select_one('link[rel=canonical]')['href'],SITE_URL+'/')
         self.assertEqual(ticket.select_one('link[rel=canonical]')['href'],SITE_URL+'/receipt/')
         self.assertFalse(entrance.select('.wp-site-blocks, .store-terminal-header'))
-        self.assertEqual([urlsplit(a['href']).path for a in entrance.select('a[href]')],
-                         ['/preview/street/','/preview/receipt/','/preview/sys/'])
-        self.assertTrue(entrance.select_one('svg[role=img][aria-label]'))
+        self.assertEqual([(a['data-object'],a['href']) for a in entrance.select('a[href]')],[
+            ('entrance','/preview/street/'),('receipt','/preview/receipt/'),
+            ('flux','https://flux.fivsevn.com/'),('savour','https://savour.fivsevn.com/'),
+            ('sys','/preview/sys/'),
+        ])
+        self.assertTrue(all(a.get('aria-label') for a in entrance.select('a[href]')))
+        self.assertFalse(entrance.select('svg, button, dialog, script[src]'))
         self.assertFalse(entrance.select('[data-store-stat]'))
         self.assertTrue(ticket.select_one('.wp-site-blocks'))
         self.assertIn('receipt printer: warming up…',ticket.get_text())
@@ -53,6 +58,8 @@ class SiteModuleTests(unittest.TestCase):
         self.assertEqual(street.select_one('link[rel=canonical]')['href'],SITE_URL+'/street/')
         self.assertEqual([urlsplit(a['href']).path for a in street.select('link[rel=stylesheet]')],['/preview/street/style.css'])
         self.assertIsNotNone(street.select_one('details.bookshop > summary'))
+        self.assertIsNotNone(street.select_one('#bookseller'))
+        self.assertEqual(street.select_one('image#store-threshold')['href'],self.page('').select_one('#still')['src'])
         self.assertFalse(street.select('.wp-site-blocks, .store-terminal-header, script[src]'))
         sitemap=ElementTree.parse(self.root/'_site/sitemap.xml')
         self.assertIn(SITE_URL+'/street/',[node.text for node in sitemap.findall('{*}url/{*}loc')])
@@ -71,6 +78,7 @@ class SiteModuleTests(unittest.TestCase):
         self.assertEqual({p.name for p in (self.root/'templates').iterdir()},{'frame.html','terminal-header.html'})
         self.assertFalse(list(site.rglob('*.py')))
         self.assertFalse((site/'store/page.html').exists())
+        self.assertFalse((site/'store/visit.js').exists())
         self.assertFalse((site/'street/page.html').exists())
         self.assertFalse((site/'sys/card.html').exists())
         self.assertFalse((site/'receipt/page.html').exists())
@@ -86,22 +94,38 @@ class SiteModuleTests(unittest.TestCase):
                 self.assertEqual([a.get('href') for a in header.select('a[href*="receipt"]')],[])
                 self.assertEqual(len(header.select('a[href="/preview/"]')),1)
 
-    def test_bad_scene_contract_fails_before_replacing_the_previous_build(self):
+    def test_missing_room_image_fails_before_replacing_the_previous_build(self):
         build(self.root)
         previous=(self.root/'_site/build-receipt.json').read_bytes()
-        (self.root/'store/scene.py').write_text('def render():\n    return {"svg": None, "controls": "", "description": ""}\n')
-        with self.assertRaisesRegex(ValueError,'svg, controls and description strings'):build(self.root)
-        self.assertEqual((self.root/'_site/build-receipt.json').read_bytes(),previous)
+        for image in self.page('').select('figure.room > img'):
+            with self.subTest(image=image['id']):
+                path=self.root/urlsplit(image['src']).path.lstrip('/')
+                data=path.read_bytes()
+                path.unlink()
+                with self.assertRaisesRegex(ValueError,'Missing store image'):build(self.root)
+                self.assertEqual((self.root/'_site/build-receipt.json').read_bytes(),previous)
+                path.write_bytes(data)
 
-    def test_scene_description_is_plain_text_and_all_slots_are_required(self):
-        source=self.root/'store/scene.py'
-        source.write_text('def render():\n    return {"svg": "<svg/>", "controls": "<button>Look</button>", "description": "<unsafe>& description"}\n')
-        rendered=render_store(self.root)
-        self.assertEqual(rendered.h1.get_text(),'<unsafe>& description')
-        self.assertFalse(rendered.find('unsafe'))
-        template=self.root/'store/page.html'
-        template.write_text(template.read_text().replace('{{scene_controls}}',''))
-        with self.assertRaisesRegex(ValueError,'one scene slot: controls'):render_store(self.root)
+    def test_room_uses_the_same_projection_and_link_color_in_both_motion_modes(self):
+        (self.root/'store/scene.py').write_text('raise AssertionError("Model code is not a runtime asset")\n')
+        build(self.root,base_path='/preview')
+        images=self.page('').select('main.night-store > figure.room > img')
+        self.assertEqual([img['id'] for img in images],['motion','still'])
+        for img,extension in zip(images,['gif','png']):
+            with self.subTest(image=img['id']):
+                self.assertTrue(img.get('alt'))
+                self.assertEqual((img['width'],img['height']),('672','1708'))
+                path=urlsplit(img['src']).path
+                self.assertRegex(path,r'^/preview/store/assets/room-[a-f0-9]+\.'+extension+'$')
+                asset=path.removeprefix('/preview/')
+                output=self.root/'_site'/asset
+                self.assertEqual(output.read_bytes(),(self.root/asset).read_bytes())
+                with Image.open(output) as room:
+                    self.assertEqual(room.size,(672,1708))
+                    self.assertEqual(room.n_frames>1,img['id']=='motion')
+                    rgb=room.convert('RGB')
+                    for point in [(426,437),(312,742)]:  # Freezer packet and noodle cup lid.
+                        self.assertEqual(rgb.getpixel(point),(107,236,174))
 
     def test_source_module_directories_cannot_be_replaced_by_a_build(self):
         for module in ('store','street','receipt'):
