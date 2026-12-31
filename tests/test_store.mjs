@@ -49,8 +49,12 @@ test('Store browser QA',{skip:!preview,timeout:120000},async t=>{
       assert.equal(await page.locator('#store-threshold #object-entrance').count(),1,'The street shows the original automatic doors');
       const shop=page.locator('details.bookshop');
       const door=shop.locator('summary');
-      await door.click();
-      assert.equal(await shop.getAttribute('open')!==null,true,'Inspect the bookshop');
+      const facade=await page.locator('#bookseller').boundingBox();
+      const entrance=await page.locator('#store-threshold .door-l').first().boundingBox();
+      assert.ok(facade.x>=0 && facade.y>=0 && facade.height>facade.width,'The narrow shop stays in frame');
+      assert.ok(facade.x+facade.width<entrance.x && facade.y+facade.height<entrance.y,'The shop sits diagonally across from the doors');
+      await page.mouse.click(facade.x+facade.width*.4,facade.y+facade.height*.8);
+      assert.equal(await shop.getAttribute('open')!==null,true,'The lit window opens the bookshop note');
       await door.press('Enter');
       assert.equal(await shop.getAttribute('open'),null,'Dismiss the bookshop note');
       await Promise.all([page.waitForURL(origin+'/'),page.locator('a.return-store').click()]);

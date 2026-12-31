@@ -22,7 +22,7 @@ from head_metadata import compact_text, metadata_head, add_missing_metadata
 SITE_URL = 'https://57store.fivsevn.com'
 DESCRIPTIONS = {
     'home':'五月七日便利店，保存日志、影像与片段的叙事空间。',
-    'street':'五月七日便利店门前的街道。马路对面有一家书店。',
+    'street':'五月七日便利店门前的街道。左斜对面有一家小书店。',
     'receipt':'Receipt · 五月七日便利店的小票与店务记录。',
     'sys':'SYS · 五月七日便利店的系统日志。',
     'cctv':'CCTV · 五月七日便利店的影像记录。',

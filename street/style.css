@@ -15,24 +15,28 @@ body, figure, p { margin: 0; }
 /* Let the road extend into the margins. The two thresholds stay in view. */
 .block {
   position: relative; width: min(106vw, 62.5vh); width: min(106vw, 62.5dvh);
-  --spread: 0%; transform: translateY(-5.4%);
+  --spread: 0%; --offset: 0%; transform: translateY(-5.4%);
   aspect-ratio: 640 / 920;
 }
 @media (max-aspect-ratio: 10/19) { .block { --spread: 5%; } }
 @media (max-aspect-ratio: 1/2) { .block { --spread: 9%; } }
 @media (max-aspect-ratio: 4/9) { .block { --spread: 14%; } }
+/* Increase lateral separation on wide screens, keeping the façade and its hit area together. */
+@media (min-aspect-ratio: 4/5) { .block { --offset: 8%; } }
+@media (min-aspect-ratio: 1/1) { .block { --offset: 16%; } }
+@media (min-aspect-ratio: 4/3) { .block { --offset: 26%; } }
 .night .north { transform: translateY(calc(-1 * var(--spread))); }
+.night .far-side { transform: translate(calc(-1 * var(--offset)), calc(-1 * var(--spread))); }
 .night .south { transform: translateY(var(--spread)); }
 .night { display: block; overflow: visible; width: 100%; height: 100%; }
-.roman { font-family: Georgia, 'Times New Roman', serif; }
 .lettering { font-family: 'Songti SC', 'Yu Mincho', 'Noto Serif CJK SC', serif; }
-.mono, .shop-note { font-family: RoomMono, ui-monospace, monospace; }
+.shop-note { font-family: RoomMono, ui-monospace, monospace; }
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; margin: -1px;
   overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 .bookshop, .return-store { position: absolute; }
-.bookshop { top: calc(2% - var(--spread)); left: 5%; width: 84%; height: 34%; }
+.bookshop { top: calc(4% - var(--spread)); left: calc(11.5% - var(--offset)); width: 26.4%; height: 30.8%; }
 .bookshop summary, .return-store {
   display: block; list-style: none; cursor: pointer; touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -42,10 +46,10 @@ body, figure, p { margin: 0; }
 .return-store { left: 5%; width: 87%; top: calc(80.4% + var(--spread)); height: 30%; }
 summary:focus-visible, .return-store:focus-visible { outline: 2px solid #55efc1; outline-offset: -3px; }
 .shop-note {
-  position: absolute; top: calc(100% + 8px); left: 53.57%; transform: translateX(-50%);
+  position: absolute; top: calc(100% + 8px); left: 0;
   color: #e7ddc9; background: #131415f5; border: 1px solid #675940;
   font-size: 12px; line-height: 1.6; padding: 6px 9px; width: max-content;
-  max-width: 92%; pointer-events: none; box-shadow: 2px 3px 0 #090b0c88;
+  max-width: min(73vw, 225px); pointer-events: none; box-shadow: 2px 3px 0 #090b0c88;
 }
 .shop-note strong { display: block; color: #ffd793; font-weight: 400; }
 @media (prefers-reduced-motion: no-preference) {
@@ -70,7 +74,7 @@ summary:focus-visible, .return-store:focus-visible { outline: 2px solid #55efc1;
 }
 @keyframes note-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes sensor { 0%, 90% { opacity: 1; } 91%, 99% { opacity: .45; } }
-@keyframes shine { 0%, 100% { opacity: .64; } 50% { opacity: .32; } }
+@keyframes shine { 0%, 100% { opacity: .55; } 50% { opacity: .32; } }
 @keyframes ring {
   0% { opacity: .8; transform: scale(.12); }
   18%, 100% { opacity: 0; transform: scale(1.1); }
