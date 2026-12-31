@@ -1,19 +1,230 @@
-:root { color-scheme:dark; background:#131415 }
-* { box-sizing:border-box }
-html,body { margin:0; background:#131415; overflow-x:clip; scrollbar-width:none; overscroll-behavior-x:none }
-html::-webkit-scrollbar,body::-webkit-scrollbar { display:none; width:0; height:0 }
-body { touch-action:pan-y pinch-zoom }
-.night-store { width:min(100%,920px); margin:auto }
-.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
-.room { position:relative; margin:0 }
-.room img { display:block; width:100%; height:auto; image-rendering:pixelated }
-#still { display:none }
-@media(prefers-reduced-motion: reduce) {
-  #motion:not(:target) { display:none }
-  #motion:not(:target) + #still { display:block }
+:root {
+  --paper: #fff5e2;
+  --ink: #132b42;
+  --red: #dc3624;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --sans: "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--sans);
 }
-.room a { position:absolute; display:block; transform:translate(-50%,-50%); cursor:pointer; min-width:min(24px,7%); min-height:24px }
-.room a:focus-visible { outline:1px solid #6becae; outline-offset:2px }
-@media (pointer:coarse) {
-  .room a { min-height:32px }
+
+* { box-sizing: border-box }
+body { margin: 0 }
+svg { display: block }
+.store {
+  width: min(90%, max(840px, 136svh), 1450px);
+  min-height: 100vh;
+  min-height: 100svh;
+  margin-inline: auto;
+  padding-block: clamp(24px, 4vh, 60px) clamp(16px, 2.8vh, 42px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.masthead, h1, .hours, .open, .clock:not([hidden]), footer {
+  display: flex;
+  align-items: center;
+}
+.masthead, footer { justify-content: space-between }
+h1 { margin: 0; gap: clamp(12px, 1.1vw, 18px); font-size: clamp(19px, 1.7vw, 27px) }
+.monogram { width: 4.65em }
+.name {
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: .095em;
+  -webkit-text-stroke: .03em;
+}
+.name span {
+  display: block;
+  margin-top: .55em;
+  font-size: .44em;
+  font-weight: 800;
+  letter-spacing: .396em;
+  -webkit-text-stroke: 0;
+}
+.hours { font-size: clamp(14px, 1.18vw, 18px) }
+.open {
+  font-weight: 900;
+  letter-spacing: .025em;
+  color: var(--red);
+  font-style: italic;
+  gap: .55em;
+}
+.open i { width: .58em; height: .58em; background: currentColor; border-radius: 50% }
+.clock {
+  gap: .6em;
+  padding-left: 1.3em;
+  margin-left: 1.3em;
+  border-left: 1.5px solid;
+  font: 700 1em/1.2 var(--mono);
+  letter-spacing: .065em;
+}
+.clock svg { width: 1.22em }
+
+.guide {
+  position: relative;
+  margin-top: auto;
+  margin-bottom: auto;
+  --space: clamp(24px, 3.6svh, 72px);
+  padding-block: var(--space);
+}
+#shop {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Knock out the warm paper of the scan into the page stock. */
+  filter: brightness(1.14) saturate(1.08);
+  mix-blend-mode: multiply;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.destinations {
+  margin-top: var(--space);
+  padding: clamp(16px, 2.3svh, 38px) 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border-top: 2px solid;
+  border-bottom: 2px solid;
+}
+.destinations a {
+  display: flex;
+  gap: clamp(12px, 1.35vw, 23px);
+  justify-content: center;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.destinations a + a { border-left: 1px dashed rgb(19 43 66 / 55%) }
+.destinations a:focus-visible { outline: 2px dashed var(--red); outline-offset: 5px }
+.destinations svg {
+  width: clamp(47px, 4.8vw, 76px);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.accent { fill: var(--red) }
+.ink { fill: var(--ink) }
+.paper { fill: var(--paper) }
+.paper-line { stroke: var(--paper) }
+.red-line { stroke: var(--red) }
+.label {
+  font-size: clamp(18px, 1.53vw, 25px);
+  font-weight: 800;
+  -webkit-text-stroke: .02em;
+  letter-spacing: .15em;
+  line-height: 1.25;
+}
+.label span {
+  display: block;
+  margin-top: .38em;
+  -webkit-text-stroke: 0;
+  font: bold clamp(11px, .92vw, 15px)/1.1 var(--mono);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+/* The empty hit areas belong to their respective links in the guide.
+   Keep them aligned with the picture independently of the label layout. */
+.guide { container-type: inline-size; background: var(--paper) }
+.spot {
+  position: absolute;
+  left: var(--x);
+  top: calc(var(--space) + var(--y) * 1cqw);
+  width: max(44px, var(--w));
+  height: max(44px, var(--h) * 1cqw);
+  transform: translate(-50%, -50%);
+}
+[data-object="entrance"] { --x: 26%; --y: 35; --w: 15%; --h: 9 }
+[data-object="receipt"]  { --x: 49%; --y: 31; --w: 13%; --h: 15 }
+[data-object="flux"]     { --x: 56%; --y: 5.2; --w: 10%; --h: 6 }
+[data-object="savour"]   { --x: 65%; --y: 35; --w: 9%; --h: 9 }
+[data-object="sys"]      { --x: 80%; --y: 32; --w: 8%; --h: 14 }
+.spot::after {
+  content: attr(data-tag);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translate(-50%, 5px);
+  font: 700 13px/1 var(--mono);
+  letter-spacing: .1em;
+  color: var(--paper);
+  background: var(--ink);
+  padding: 9px 12px 15px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(50% + 7px) calc(100% - 7px), 50% 100%, calc(50% - 7px) calc(100% - 7px), 0 calc(100% - 7px));
+  pointer-events: none;
+  opacity: 0;
+}
+a:is(:focus-visible, :active) .spot::after { opacity: 1; transform: translate(-50%, -2px) }
+a:is(:focus-visible, :active) .label { color: var(--red) }
+@media (hover: hover) {
+  a:hover .spot::after { opacity: 1; transform: translate(-50%, -2px) }
+  a:hover .label { color: var(--red) }
+  a:hover svg { transform: translateY(-3px) rotate(-5deg) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spot::after, .destinations svg, .label { transition: transform .18s, opacity .18s, color .18s }
+}
+footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  font: 700 12px/1 var(--mono);
+  letter-spacing: .12em;
+}
+.greeting { font: 600 12px/1 var(--sans); letter-spacing: .3em }
+.greeting::before, .greeting::after { content: "✦"; color: var(--red); margin-inline: 1em }
+.barcode {
+  justify-self: end;
+  width: 102px;
+  height: 20px;
+  background: repeating-linear-gradient(to right, currentColor 0 2px,transparent 2px 4px,currentColor 4px 5px,transparent 5px 7px,currentColor 7px 11px,transparent 11px 14px,currentColor 14px 16px,transparent 16px 17px,currentColor 17px 18px,transparent 18px 20px);
+}
+
+@media (max-width: 880px) {
+  .store { width: 92% }
+  .destinations a { flex-direction: column; gap: 10px }
+  .label { text-align: center; text-indent: .15em }
+  .label span { margin-top: .5em }
+}
+@media (max-width: 600px) {
+  .store { width: 90%; padding-block: 26px 20px }
+  h1 { font-size: clamp(14px, 3.8vw, 20px); gap: 9px }
+  .monogram { width: 4.15em }
+  .hours { flex-direction: column; align-items: end; gap: .42em; font-size: 12px }
+  .clock { margin: 0; border: 0; padding: 0; font-size: 11px }
+  .clock svg { width: 1.05em }
+  .guide { --space: clamp(21px, 3.9svh, 40px) }
+  .guide { margin-inline: -5% }
+  .destinations { margin-inline: 4.54545% }
+  .spot::after { font-size: 10px; padding: 7px 9px 13px }
+  .destinations { grid-template-columns: 1fr; padding: 0 }
+  .destinations a {
+    justify-content: flex-start;
+    flex-direction: row;
+    gap: 6vw;
+    min-height: clamp(56px, 8.3svh, 77px);
+    padding-inline: 4vw;
+  }
+  .destinations a + a { border-left: none; border-top: 1px dashed rgb(19 43 66 / 45%) }
+  .destinations svg { width: clamp(37px, 5svh, 46px) }
+  .label { display: flex; align-items: center; gap: 5vw; font-size: 17px }
+  .label span { margin-top: 2px; font-size: 12px }
+  .destinations a::after {
+    content: "";
+    margin-left: auto;
+    width: 19px;
+    height: 14px;
+    background: var(--red);
+    clip-path: polygon(0 43%,80% 43%,54% 8%,65% 0,100% 50%,65% 100%,54% 92%,80% 57%,0 57%);
+  }
+  a[href^="https:"]::after { transform: rotate(-45deg) }
+  footer { font-size: 10px; letter-spacing: .06em }
+  .greeting { font-size: 10px; letter-spacing: .15em }
+  .greeting::before, .greeting::after { margin-inline: .5em }
+  .barcode { width: 62px; height: 15px }
 }

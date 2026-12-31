@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 from urllib.parse import unquote, urljoin, urlsplit
 from bs4 import BeautifulSoup
-from build import ROOT, SIZES, base_prefix, digest, is_published, load_posts, render_body, store_revisions
+from build import ROOT, SIZES, base_prefix, digest, is_published, load_posts, render_body, store_revisions, validate_store_images
 
 
 def check(root=ROOT, output=None, base_path=''):
@@ -39,12 +39,10 @@ def check(root=ROOT, output=None, base_path=''):
     street=BeautifulSoup((out/'street/index.html').read_text(),'html.parser')
     if not street.select_one(f'a.return-store[href="{base}/"]'):
         errors.append('The street must lead back into the store')
-    for name in ('motion','still'):
-        rendered=home.select_one(f'.room > img#{name}')
-        if not rendered or not rendered.get('src','').startswith(base+'/store/assets/'):
-            errors.append('Store image missing: '+name)
-        elif name=='still' and not street.select_one(f'#store-threshold[href="{rendered["src"]}"]'):
-            errors.append('Street threshold must use the current room')
+    try:
+        validate_store_images(out,home,street,base)
+    except ValueError as error:
+        errors.append(str(error))
     for key,unit in [('revisions','entries'),('receipts','receipts')]:
         slots=ticket.select(f'[data-store-stat="{key}"]')
         if len(slots)!=1 or slots[0].get_text(strip=True)!=f'{stats[key]:,} {unit}':

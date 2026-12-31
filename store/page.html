@@ -1,12 +1,115 @@
-<main class="night-store">
-  <h1 class="sr-only">57STORE ゴナナストア</h1>
-  <figure class="room">
-    <img id="motion" width="672" height="1708" src="/store/assets/room-78633a72e691.gif" alt="五月七日便利店室内俯视图">
-    <img id="still" width="672" height="1708" src="/store/assets/room-5a2f0073c51e.png" alt="五月七日便利店室内俯视图">
-    <a referrerpolicy="no-referrer" data-object="entrance" aria-label="自动门" href="/street/" style="left:50.744048%;top:5.796253%;width:22.916667%;height:7.611241%"></a>
-    <a referrerpolicy="no-referrer" data-object="receipt" aria-label="小票打印机" href="/receipt/" style="left:19.047619%;top:20.316159%;width:14.880952%;height:5.737705%"></a>
-    <a referrerpolicy="no-referrer" data-object="flux" aria-label="Flux" href="https://flux.fivsevn.com/" style="left:63.392857%;top:25.468384%;width:3.869048%;height:1.405152%"></a>
-    <a referrerpolicy="no-referrer" data-object="savour" aria-label="Savour" href="https://savour.fivsevn.com/" style="left:46.279762%;top:43.793911%;width:3.571429%;height:2.224824%"></a>
-    <a referrerpolicy="no-referrer" data-object="sys" aria-label="后场电脑" href="/sys/" style="left:29.464286%;top:83.606557%;width:20.833333%;height:7.728337%"></a>
-  </figure>
+<main class="store">
+  <header class="masthead">
+    <h1>
+      <svg class="monogram" viewBox="0 0 124 56" aria-hidden="true">
+        <path d="M7 11h34l-3 7H5zm-4 12h31l-3 7H1zm-3 12h15l-2 7H0z" fill="currentColor"/>
+        <g transform="translate(43 2) skewX(-19)" fill="var(--red)">
+          <path d="M3 0h41v12H16l-1 7c4-2 7-3 12-3 11 0 18 6 17 17-1 13-10 20-25 20C6 53-2 48-2 36h15c0 4 3 6 7 6 5 0 8-3 8-8 0-4-3-7-7-7-3 0-6 1-8 4H0z"/>
+          <path d="M48 0h33v12C69 23 62 36 61 52H43c2-17 10-30 21-39H48z"/>
+        </g>
+      </svg>
+      <span class="name">五月七日便利店<span lang="en">GONANA STORE</span></span>
+    </h1>
+    <div class="hours">
+      <span class="open" lang="en"><i></i>OPEN 24H</span>
+      <span class="clock" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+        </svg>
+        <time aria-label="当地时间"></time>
+      </span>
+    </div>
+  </header>
+
+  <nav class="guide" aria-label="便利店导览">
+    <img id="shop" width="1902" height="827" fetchpriority="high" src="/store/assets/shop-5212bc6cd8fd.webp" alt="五月七日便利店，红白遮阳篷下停着一辆自行车。黑猫从自动售货机旁走过。">
+    <div class="destinations">
+      <a data-object="entrance" aria-label="街道 Street" href="/street/" referrerpolicy="no-referrer">
+        <span class="spot" data-tag="STREET" aria-hidden="true"></span>
+        <svg viewBox="0 0 64 60" aria-hidden="true">
+          <path d="M31 54V7q0-4 3-4t3 4v47M24 55h19M17 55h2m28 0h5"/>
+          <path class="accent" d="M7 10h37l10 8-10 8H7z"/>
+          <path class="paper-line" d="M15 18h28m-5-4 5 4-5 4"/>
+          <path class="paper" d="M53 29H20l-9 7 9 7h33z"/>
+          <path d="M46 36H22m4-3-4 3 4 3M4 51l4 3m1-7 2 4m42-3-3 3"/>
+        </svg>
+        <span class="label">街道<span lang="en">Street</span></span>
+      </a>
+      <a data-object="receipt" aria-label="小票 Receipt" href="/receipt/" referrerpolicy="no-referrer">
+        <span class="spot" data-tag="RECEIPT" aria-hidden="true"></span>
+        <svg viewBox="0 0 64 60" aria-hidden="true">
+          <g transform="rotate(9 32 30)">
+            <path class="paper" d="M16 6l5 3 4-4 5 4 5-4 5 4 5-4 4 3v46l-5-3-4 4-5-4-5 4-5-4-4 4-5-3z"/>
+            <path d="M23 24h12m6 0h2M23 30h12m6 0h2M23 36h8m10 0h2M23 42h20"/>
+            <path class="red-line" d="M22 15h8l-1 3q6-2 4 2-1 2-6 1m9-6h7l-5 6"/>
+          </g>
+          <path d="M12 18l-4-2m5-4-3-4m42 32 4 1m-5 4 3 3"/>
+        </svg>
+        <span class="label">小票<span lang="en">Receipt</span></span>
+      </a>
+      <a data-object="flux" aria-label="随记 Flux" href="https://flux.fivsevn.com/" referrerpolicy="no-referrer">
+        <span class="spot" data-tag="FLUX" aria-hidden="true"></span>
+        <svg viewBox="0 0 64 60" aria-hidden="true">
+          <g transform="rotate(-6 32 32)">
+            <path d="M10 17v-5h9v5m2 0 5-8h14l4 8"/>
+            <rect class="paper" x="5" y="17" width="54" height="33" rx="4"/>
+            <path class="ink" d="M6 26h52v17H6z"/>
+            <circle class="paper" cx="33" cy="34" r="14"/>
+            <circle class="ink" cx="33" cy="34" r="9"/>
+            <path class="paper-line" d="M28 33q0-3 4-4m-3 9h.5"/>
+            <rect class="accent" x="46" y="20" width="8" height="4" rx="1"/>
+            <path d="M11 22h5"/>
+          </g>
+          <path class="red-line" d="m46 9 3-6m2 9 6-4m-3 8 6-1"/>
+        </svg>
+        <span class="label">随记<span lang="en">Flux</span></span>
+      </a>
+      <a data-object="savour" aria-label="食记 Savour" href="https://savour.fivsevn.com/" referrerpolicy="no-referrer">
+        <span class="spot" data-tag="SAVOUR" aria-hidden="true"></span>
+        <svg viewBox="0 0 64 60" aria-hidden="true">
+          <ellipse class="paper" cx="31" cy="48" rx="27" ry="7"/>
+          <path d="M14 49q13 5 33 0M45 26q15-7 13 4-1 9-16 10m5-11q9-4 7 2-1 3-9 5"/>
+          <path class="paper" d="M9 24q1 21 16 23h8q13-2 15-23z"/>
+          <ellipse class="paper" cx="28.5" cy="24" rx="19.5" ry="5"/>
+          <ellipse class="ink" cx="28.5" cy="25" rx="15" ry="3"/>
+          <path class="red-line" d="M12 31q16 6 33 0m-31 5q14 6 29 0M23 14c-6-5 4-5-1-10m10 10c-6-5 4-5 0-10"/>
+        </svg>
+        <span class="label">食记<span lang="en">Savour</span></span>
+      </a>
+      <a data-object="sys" aria-label="日志 SYS" href="/sys/" referrerpolicy="no-referrer">
+        <span class="spot" data-tag="SYS" aria-hidden="true"></span>
+        <svg viewBox="0 0 64 60" aria-hidden="true">
+          <path class="paper" d="m12 6 35 1 7 5v28l-7 5-35-1z"/>
+          <path d="M47 8v36M51 18v12M17 37h6"/>
+          <rect class="ink" x="16" y="11.5" width="26" height="21" rx="4"/>
+          <path class="paper-line" d="m22 18 4 4-4 4m7 0h6"/>
+          <path class="red-line" d="M37 38h4"/>
+          <path class="paper" d="M11 46h38l4 7v2H6v-2z"/>
+          <path d="M7 53h45M14 49h2m4 0h2m4 0h2m4 0h2m4 0h5m12-12q9 9 0 14"/>
+        </svg>
+        <span class="label">日志<span lang="en">SYS</span></span>
+      </a>
+    </div>
+  </nav>
+
+  <footer lang="en">
+    <span>© FIVSEVN</span>
+    <span class="greeting" lang="ja">またのお越しを</span>
+    <span class="barcode" aria-hidden="true"></span>
+  </footer>
 </main>
+<script>
+  (() => {
+    const clock = document.querySelector('.clock');
+    const display = clock.querySelector('time');
+    const formatter = new Intl.DateTimeFormat('en-GB', {timeStyle: 'medium', hourCycle: 'h23'});
+    function tick() {
+      const now = new Date();
+      display.textContent = formatter.format(now);
+      display.dateTime = now.toISOString();
+    }
+    tick();
+    clock.hidden = false;
+    setInterval(tick, 1000);
+  })();
+</script>

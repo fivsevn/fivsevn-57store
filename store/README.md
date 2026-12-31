@@ -1,20 +1,18 @@
-# Store interior
+# 57 Store entrance
 
-The two 672 × 1708 image exports in `store/assets/` share one projection and five link positions. The GIF loops at 120 ms per frame. The still PNG also supplies the view through the shop doors on the street. File names include the first 12 hex digits of the SHA-256 digest. When replacing either export, update its path in `store/page.html`.
+The shop exterior is a 1902 × 827 WebP illustration. The street's automatic doors still look onto a separate 672 × 1708 PNG of the interior. Each file name includes the first 12 hex digits of its SHA-256 digest. The source URLs live in `store/page.html` and `street/page.html` respectively. The build checks them before replacing the output.
 
-The browser respects reduced motion unless the URL explicitly ends in `#motion`. The room scales up to 920 CSS pixels wide, with vertical scrolling. Its native links work with touch, keyboard and JavaScript disabled. CSS places each link by its centre as a percentage of the image.
+Each native link in the illustrated guide has two hit areas, a labelled icon and a landmark in the scene. The landmark is a child of the link, so keyboard users encounter each destination only once. The labels form a single column on narrow screens. Reduced motion turns off transitions. JavaScript only updates the visitor's local clock.
 
-| Object | Centre in source pixels | Destination |
-| --- | --- | --- |
-| Automatic doors | 341, 99 | `/street/` |
-| Receipt printer | 128, 347 | `/receipt/` |
-| Freezer packet | 426, 435 | https://flux.fivsevn.com/ |
-| Noodle cup | 311, 748 | https://savour.fivsevn.com/ |
-| Office computer | 198, 1428 | `/sys/` |
+| Landmark | Label | Destination |
+|---|---|---|
+| Bicycle | 街道 · Street | `/street/` |
+| Glass doors | 小票 · Receipt | `/receipt/` |
+| Swallows | 随记 · Flux | https://flux.fivsevn.com/ |
+| Coffee board | 食记 · Savour | https://savour.fivsevn.com/ |
+| Vending machine | 日志 · SYS | `/sys/` |
 
-The packet and cup lid use the homepage link colour `#6BECAE`. The small electronic indicators are part of the image. No product descriptions or scripts are required.
-
-The original Python geometry is retained as a reference for the layout tests. The production build reads the approved exports directly. Keep working models and source renders private.
+The coordinates in `style.css` use the width of the illustrated guide as their unit on both axes. Update the independent landmark coordinates in `tests/test_store.mjs` when changing the composition.
 
 ## Build and browser checks
 
@@ -31,13 +29,3 @@ python -m http.server 8057 --directory /tmp/57store-preview
 ```
 
 Browser checks cover the links, street round trip, reduced motion, keyboard and touch at mobile and desktop sizes. CI also builds a project-path preview.
-
-## Construction references
-
-Fresh physical reference photographs and diagrams informed construction only;
-no reference art ships with the scene. Consulted sources include FamilyMart's
-Famima concept/store photographs, Lawson's equipment/energy pages, Okamura
-retail gondola and book racks, Fuji FCMD300ML coffee equipment, Panasonic
-NE-1802 microwaves, Toshiba WILLPOS A20, SDRS cold cases, TOTO toilet/small-room
-construction guidance and EIZO T966 front/side drawings. Their fixture designs
-were reduced to original neutral geometry in the site's own palette.

@@ -136,21 +136,21 @@ def render_body(post, board):
     return str(soup)
 
 
-def render_store(root):
-    """Validate both approved exports before replacing an existing build."""
-    root=Path(root)
-    home=BeautifulSoup((root/'store/page.html').read_text(),'html.parser')
-    for name,extension in [('motion','gif'),('still','png')]:
-        image=home.select_one(f'.room > img#{name}')
-        src=image.get('src','') if image else ''
-        if not re.fullmatch(r'/store/assets/room-[0-9a-f]{12}[.]'+extension,src):
-            raise ValueError('Invalid store image: '+name)
-        asset=root/src[1:]
+def validate_store_images(root, home, street, base=''):
+    """The storefront and the view through the street doors are separate exports."""
+    for page,selector,attr,stem,extension in [
+        (home,'img#shop','src','shop','webp'),
+        (street,'image#store-threshold','href','room','png'),
+    ]:
+        images=page.select(selector)
+        src=images[0].get(attr,'') if len(images)==1 else ''
+        if not re.fullmatch(re.escape(base)+rf'/store/assets/{stem}-[0-9a-f]{{12}}[.]{extension}',src):
+            raise ValueError('Invalid store image: '+selector)
+        asset=root/src.removeprefix(base+'/')
         if not asset.is_file():
             raise ValueError('Missing store image: '+src)
-        if asset.stem!='room-'+digest(asset)[:12]:
+        if asset.stem!=stem+'-'+digest(asset)[:12]:
             raise ValueError('Store image and filename disagree: '+src)
-    return home
 
 
 def build(root=ROOT, output=None, base_path=''):
@@ -160,7 +160,9 @@ def build(root=ROOT, output=None, base_path=''):
     if out==root or root.is_relative_to(out):raise ValueError('Unsafe output path')
     if out.is_relative_to(root) and out.relative_to(root).parts[0] in {'store','street','receipt','sys','cctv','cache','fragment','toilet','pi5','site-assets','site-data','scripts','templates','schemas','tests','.git'}:
         raise ValueError('Output overlaps a source directory')
-    home=render_store(root)
+    home=BeautifulSoup((root/'store/page.html').read_text(),'html.parser')
+    street=BeautifulSoup((root/'street/page.html').read_text(),'html.parser')
+    validate_store_images(root,home,street)
     posts=load_posts(root)
     public={board:[p for p in values if is_published(p['meta'])] for board,values in posts.items()}
     stats={'revisions':store_revisions(root),'receipts':sum(len(values) for values in public.values())}
@@ -257,6 +259,8 @@ def build(root=ROOT, output=None, base_path=''):
         cover='site-assets/images/pages/57store/57store20260224f.webp'
         image=SITE_URL+'/'+cover if (root/cover).is_file() else None
         image_alt='五月七日便利店'
+        if kind=='home':
+            image=SITE_URL+home.select_one('img#shop')['src']
         if post:
             meta=post['meta']
             description=compact_text(meta.get('summary') or BeautifulSoup(render_body(post,kind),'html.parser').get_text(' ',strip=True),meta['title']+' · '+kind.upper()+' / 57store。')
@@ -266,7 +270,8 @@ def build(root=ROOT, output=None, base_path=''):
                 image_alt=meta['extra'].get('alt','') or meta['title']
         metadata=metadata_head(title,description,SITE_URL+quote(route_,safe='/'),site_name='五月七日便利店 · 57store',image=image,image_alt=image_alt,article=post is not None)
         body_class=('' if standalone else 'wp-embed-responsive ')+'store-'+kind
-        text=f'<!doctype html><html lang="zh-CN"{html_class}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#131415"><title>{html.escape(title)}</title>'+metadata+''.join(styles)+f'</head><body class="{body_class}">'+str(wrapped)+script+'</body></html>'
+        theme_color='#fff5e2' if kind=='home' else '#131415'
+        text=f'<!doctype html><html lang="zh-CN"{html_class}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="{theme_color}"><title>{html.escape(title)}</title>'+metadata+''.join(styles)+f'</head><body class="{body_class}">'+str(wrapped)+script+'</body></html>'
         target=out/route_.strip('/')/'index.html';target.parent.mkdir(parents=True,exist_ok=True);target.write_text(text)
         canonical_routes.append(route_)
     def paginate(page,board,number,total):
@@ -345,9 +350,6 @@ def build(root=ROOT, output=None, base_path=''):
         slots[0].string=f'{stats[key]:,} {unit}'
     save('/receipt/','receipt',receipt,'57store / receipt')
     save('/','home',home,'五月七日便利店 · 57store')
-    # Use the same view through the door as the one on the home page.
-    street=template('street/page.html')
-    street.select_one('#store-threshold')['href']=home.select_one('#still')['src']
     save('/street/','street',street,'街道 · 57store')
     save('/fragment/','fragment',template('fragment/page.html'),'57store / fragment')
     # Retained experiments keep their original body and scripts; enrich only their head.

@@ -37,25 +37,24 @@ test('Store browser QA',{skip:!preview,timeout:120000},async t=>{
     return {context,page,errors};
   };
 
-  // Native coordinates in the two 672 × 1708 renders, independent of the CSS boxes.
+  // Independent landmarks in the 1902 × 827 illustration.
   const targets=[
-    ['entrance','/street/',341,99],
-    ['receipt','/receipt/',128,347],
-    ['flux','https://flux.fivsevn.com/',426,437],
-    ['savour','https://savour.fivsevn.com/',312,742],
-    ['sys','/sys/',198,1428],
+    ['entrance','/street/',496,676],
+    ['receipt','/receipt/',903,563],
+    ['flux','https://flux.fivsevn.com/',1058,73],
+    ['savour','https://savour.fivsevn.com/',1233,674],
+    ['sys','/sys/',1521,604],
   ];
 
-  for(const [width,height] of [[320,568],[375,667],[768,1024],[1440,900]]){
+  for(const [width,height] of [[320,568],[390,844],[768,1024],[1280,720],[1440,900]]){
     await t.test(`Street round trip at ${width}px`,async t=>{
       const context=await browser.newContext({viewport:{width,height},javaScriptEnabled:width!==320});
       t.after(()=>context.close());
       const page=await context.newPage();
       await page.goto(origin+'/');
-      const still=await page.locator('#still').getAttribute('src');
       await Promise.all([page.waitForURL(origin+'/street/'),page.locator('a[data-object="entrance"]').click()]);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'No horizontal overflow on the street');
-      assert.equal(await page.locator('image#store-threshold').getAttribute('href'),still,'The street shows the same room at its threshold');
+      assert.match(await page.locator('image#store-threshold').getAttribute('href'),/^\/store\/assets\/room-[a-f0-9]{12}\.png$/);
       const door=page.locator('svg.bookshop');
       assert.ok(await door.locator('.shop-sign[aria-label="book"]').isVisible(),'The lowercase book sign is visible');
       assert.equal(await page.locator('.road').count(),0,'No roadway separates the two buildings');
@@ -74,88 +73,72 @@ test('Store browser QA',{skip:!preview,timeout:120000},async t=>{
       assert.equal(await page.locator('body.store-home').count(),1);
     });
 
-    await t.test(`Room links, artwork and keyboard at ${width}px`,async t=>{
+    await t.test(`Storefront links, layout and keyboard at ${width}px`,async t=>{
       const {context,page,errors}=await open({viewport:{width,height},reducedMotion:'reduce'});
       t.after(()=>context.close());
-      assert.equal(await page.locator('h1').innerText(),'57STORE ゴナナストア');
-      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'No horizontal overflow');
-      const scrolling=await page.evaluate(()=>({
-        scrollbar:getComputedStyle(document.documentElement).scrollbarWidth,
-        webkit:CSS.supports('selector(::-webkit-scrollbar)'),
-        webkitDisplay:getComputedStyle(document.documentElement,'::-webkit-scrollbar').display,
-        vertical:document.documentElement.scrollHeight>innerHeight
+      if([390,1280].includes(width)){
+        // Temporary visual proof of the local storefront in the CI browser.
+        const proof=await page.screenshot({type:'jpeg',quality:76,fullPage:true});
+        for(const chunk of proof.toString('base64').match(/.{1,3000}/g))console.log('Proof-'+width+' '+chunk);
+      }
+      const image=page.locator('img#shop');
+      assert.match(await page.locator('h1').innerText(),/五月七日便利店/);
+      assert.match(await page.locator('time').innerText(),/^\d\d:\d\d:\d\d$/);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.deepEqual(await image.evaluate(el=>[el.naturalWidth,el.naturalHeight]),[1902,827]);
+      assert.equal(await page.locator('nav a').count(),targets.length);
+      const layout=await page.locator('nav a').evaluateAll(links=>links.map(link=>{
+        const {x,y,width,height}=link.getBoundingClientRect();
+        return {x,y,width,height};
       }));
-      assert.equal(scrolling.scrollbar,'none','The document scrollbar stays hidden');
-      if(scrolling.webkit)assert.equal(scrolling.webkitDisplay,'none','The WebKit scrollbar also stays hidden');
-      await page.mouse.move(width/2,height/2);
-      await page.mouse.wheel(500,0);await page.waitForTimeout(80);
-      assert.equal(await page.evaluate(()=>scrollX),0,'Horizontal wheel input cannot move the page sideways');
-      if(scrolling.vertical){
-        await page.mouse.wheel(0,240);
-        await page.waitForFunction(()=>scrollY>0,null,{timeout:3000});
-        assert.equal(await page.evaluate(()=>scrollX),0,'Vertical wheel input only moves the page vertically');
-        await page.waitForTimeout(100);
-        await page.evaluate(()=>scrollTo(0,0));
-        await page.waitForFunction(()=>scrollY===0);
-      }
-      const room=page.locator('main.night-store > figure.room');
-      assert.equal(await room.locator('img').count(),2);
-      assert.equal(await page.locator('button, dialog, #room-note, [data-note-title]').count(),0);
-      assert.equal(await room.locator('a').count(),targets.length);
-      for(const [id,ext] of [['motion','gif'],['still','png']]){
-        const image=room.locator('img#'+id);
-        assert.equal(await image.isVisible(),id==='still');
-        assert.match(await image.getAttribute('src'),/^\/store\/assets\/room-[a-f\d]+\.(?:gif|png)$/i);
-        assert.equal(path.extname(await image.getAttribute('src')),'.'+ext);
-        assert.deepEqual(await image.evaluate(el=>[el.naturalWidth,el.naturalHeight]),[672,1708]);
-      }
-      // Scroll the *artwork* point into view. A misplaced yet clickable link must fail.
-      const objectAt=([x,y])=>page.evaluate(([x,y])=>{
-        const image=document.querySelector('.room img#still');
-        const box=image.getBoundingClientRect();
-        window.scrollBy(0,box.top+box.height*y/1708-innerHeight/2);
-        const after=image.getBoundingClientRect();
-        return document.elementFromPoint(after.left+after.width*x/672,after.top+after.height*y/1708)
-          ?.closest('a,button')?.dataset.object || null;
+      assert.equal(new Set(layout.map(box=>box.y)).size,width<=600?5:1);
+      assert.ok(layout.every(b=>b.width>=44 && b.height>=44));
+      // A clickable but misplaced link must fail. Check specific ink landmarks,
+      // independent of both the label and its CSS hit area.
+      const objectAt=(x,y)=>image.evaluate((img,[x,y])=>{
+        const rect=img.getBoundingClientRect();
+        return document.elementFromPoint(rect.x+x*rect.width/img.naturalWidth,
+          rect.y+y*rect.height/img.naturalHeight)?.closest('a')?.dataset.object || null;
       },[x,y]);
       for(const [key,href,x,y] of targets){
-        const link=room.locator('a[data-object="'+key+'"]');
+        const link=page.locator('a[data-object="'+key+'"]');
         assert.equal(await link.getAttribute('href'),href);
         assert.ok(await link.getAttribute('aria-label'));
-        assert.equal(await objectAt([x,y]),key,'Exposed artwork hotspot: '+key);
+        assert.equal(await objectAt(x,y),key,'Illustration landmark: '+key);
+      }
+      assert.equal(await objectAt(535,115),null,'Blank sky does not navigate');
+      for(const [key] of targets){
+        const link=page.locator('a[data-object="'+key+'"]');
         await page.keyboard.press('Tab');
         assert.equal(await link.evaluate(el=>el===document.activeElement),true,'Tab order: '+key);
         assert.notEqual(await link.evaluate(el=>getComputedStyle(el).outlineStyle),'none');
-      }
-      for(const point of [[467,435],[506,435],[286,748],[336,748],[311,708],[580,1110],[156,1318]]){
-        assert.equal(await objectAt(point),null,'Other products and fixtures are inert at '+point);
+        assert.equal(await link.locator('.spot').evaluate(el=>getComputedStyle(el,'::after').opacity),'1');
       }
       assert.deepEqual(errors,[]);
     });
   }
 
-  await t.test('Green products navigate by touch without contacting external sites',async t=>{
+  await t.test('Touch navigation on the artwork without contacting external sites',async t=>{
     const {context,page}=await open({viewport:{width:375,height:667},hasTouch:true});
     t.after(()=>context.close());
     await context.route('https://*.fivsevn.com/**',route=>route.fulfill({status:200,contentType:'text/html',body:'OK'}));
-    for(const [key,href,x,y] of targets.filter(([,url])=>url.startsWith('https:'))){
+    for(const [key,href,x,y] of targets){
       await page.goto(origin+'/');
-      const image=page.locator('#motion');
-      assert.equal(await image.isVisible(),true);
-      const box=await image.boundingBox();
-      await Promise.all([page.waitForURL(href),page.touchscreen.tap(box.x+box.width*x/672,box.y+box.height*y/1708)]);
-      assert.equal(page.url(),href,key);
+      const box=await page.locator('img#shop').boundingBox();
+      const url=new URL(href,origin).href;
+      await Promise.all([page.waitForURL(url),page.touchscreen.tap(box.x+box.width*x/1902,box.y+box.height*y/827)]);
+      assert.equal(page.url(),url,key);
     }
   });
 
   await t.test('Receipt and SYS navigate directly, with CCTV reached inside SYS',async t=>{
     const {context,page,errors}=await open({viewport:{width:375,height:667}});
     t.after(()=>context.close());
-    assert.deepEqual(await page.locator('.room a[href]').evaluateAll(anchors=>anchors.map(a=>a.getAttribute('href')).sort()),targets.map(([,href])=>href).sort());
+    assert.deepEqual(await page.locator('nav a[href]').evaluateAll(anchors=>anchors.map(a=>a.getAttribute('href')).sort()),targets.map(([,href])=>href).sort());
     assert.equal(await page.locator('[data-object="cctv"], .room-console').count(),0,'The office has one directly linked computer');
     for(const destination of ['/receipt/','/sys/']){
       await page.goto(origin+'/',{waitUntil:'networkidle'});
-      await Promise.all([page.waitForURL(origin+destination),page.locator(`.room a[href="${destination}"]`).click()]);
+      await Promise.all([page.waitForURL(origin+destination),page.locator(`nav a[href="${destination}"]`).click()]);
       assert.ok(await page.locator('body').innerText());
     }
     await Promise.all([page.waitForURL(origin+'/cctv/'),page.locator('.store-module-select a[href="/cctv/"]').click()]);
@@ -230,28 +213,26 @@ test('Store browser QA',{skip:!preview,timeout:120000},async t=>{
     }
   });
 
-  await t.test('Reduced motion uses a still image unless the motion fragment is present',async t=>{
+  await t.test('Reduced motion removes transitions on the illustration and guide',async t=>{
     const {context,page}=await open({viewport:{width:375,height:667},reducedMotion:'reduce'});
     t.after(()=>context.close());
-    const visible=()=>page.locator('.room img:visible').evaluateAll(images=>images.map(image=>image.id));
-    assert.deepEqual(await visible(),['still']);
-    await page.goto(origin+'/#motion');
-    assert.deepEqual(await visible(),['motion']);
-    await page.goto(origin+'/');
-    assert.deepEqual(await visible(),['still']);
-    await page.emulateMedia({reducedMotion:'no-preference'});
-    assert.deepEqual(await visible(),['motion']);
+    const timings=await page.locator('.destinations a').evaluateAll(links=>links.flatMap(link=>[
+      getComputedStyle(link.querySelector('svg')).transitionDuration,
+      getComputedStyle(link.querySelector('.spot'),'::after').transitionDuration
+    ]));
+    assert.ok(timings.length && timings.every(duration=>duration==='0s'));
   });
 
   await t.test('Direct SYS and its CCTV selector work without JavaScript',async t=>{
     const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:667}});
     t.after(()=>context.close());
     const page=await context.newPage();await page.goto(origin+'/');
-    assert.equal(await page.locator('.room button').count(),0);
-    assert.equal(await page.locator('.room a[href="/cctv/"]').count(),0);
+    assert.equal(await page.locator('.clock').isVisible(),false);
+    assert.equal(await page.locator('nav a[href]').count(),targets.length);
+    assert.equal(await page.locator('nav a[href="/cctv/"]').count(),0);
     for(const destination of ['/receipt/','/sys/']){
       await page.goto(origin+'/');
-      await Promise.all([page.waitForURL(origin+destination),page.locator(`.room a[href="${destination}"]`).click()]);
+      await Promise.all([page.waitForURL(origin+destination),page.locator(`nav a[href="${destination}"]`).click()]);
     }
     await Promise.all([page.waitForURL(origin+'/cctv/'),page.locator('.store-module-select a[href="/cctv/"]').click()]);
     assert.equal(await page.locator('body.store-cctv').count(),1);
