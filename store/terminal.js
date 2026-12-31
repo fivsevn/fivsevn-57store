@@ -441,11 +441,6 @@ function screenImage(surface,state){
       x+=advance;
     }
   }
-  function flag(x,y,v,filled=false,s=1){
-    path([[x,y],[x+6*s,y+3.4*s],[x,y+6.8*s]],v,1,true);
-    if(filled){c.fillStyle=intensity(v);c.fill()}
-  }
-
   c.lineJoin='round';c.lineCap='round';
   const line=(x1,y1,x2,y2,v=160,s=.9)=>path([[x1,y1],[x2,y2]],v,s);
   function erase(x,y,w,h){c.fillStyle='black';c.fillRect(x,y,w,h)}
@@ -465,54 +460,82 @@ function screenImage(surface,state){
     const line=Array.from({length:184},(_,i)=>trace(i/183));
     path(line,174,1.06);pip(...trace(v),238,1.5);
   }
-  function arrow(x,y,back=false,v=201,filled=false,scale=1.28){
-    c.save();c.translate(x,y);if(back)c.rotate(Math.PI);
-    flag(-3*scale,-3.4*scale,v,filled,scale);c.restore();
+  // The reference cursor stays on the local origin. A trace marker
+  // identifies the selected address or sample on any of the displays.
+  function reference(x,y){
+    erase(x-4,y-4,8,8);
+    for(const d of [-1,1]){
+      line(x+4*d,y,x+15*d,y,232,1.17);
+      line(x,y+4*d,x,y+15*d,232,1.17);
+      line(x+10*d,y-2,x+10*d,y+2,190);
+      line(x-2,y+10*d,x+2,y+10*d,190);
+    }
+    pip(x,y,242,1.52);
+  }
+  function traceMarker(x,y,v=239){
+    c.beginPath();c.moveTo(x,y-1.7);
+    c.lineTo(x-4.5,y-10);c.lineTo(x+4.5,y-10);c.closePath();
+    c.fillStyle='black';c.fill();
+    c.strokeStyle=intensity(v);c.lineWidth=1.18;c.stroke();
+  }
+  function spot(x,y,on,offline){
+    erase(x-4,y-4,8,8);
+    if(offline)path([[x-2,y-2],[x+2,y-2],[x+2,y+2],[x-2,y+2]],139,1,true);
+    else pip(x,y,on?245:223,on?1.8:1.95);
+    if(on)traceMarker(x,y,offline?170:239);
+  }
+  // Softkey legends stay at the same positions when the selection changes.
+  function legend(label,x,y,size,v,on){
+    write(label,x,y,size,v,'center');
+    if(on){
+      const r=label.length*3.06*size;
+      line(x-r,y+10*size,x+r,y+10*size,206,1.06);
+    }
   }
   function mainAction(label,enabled=true){
-    const v=enabled?210:127;
-    const xx=207-label.length*5.1+(enabled?10:0);
-    if(enabled)arrow(xx-15,669,false,v,false,1.65);
-    write(label,xx,661,1.69,v);
+    const title=label.replace(/^(Open|Enter) /,verb=>verb.toUpperCase());
+    write(title,207,661,1.59,enabled?211:130,'center');
   }
   const ps=systems[mode];
   const inBlog=mode==='blog'||mode==='time';
-
   const local=mode==='store',station=mode==='terminal';
-  const back=station?'Store':'FS-57';
-  arrow(21,24,false,213,true);
   if(local){
-    write('57store',31,16,1.75,218);
-    write('everyday life, local cache',17,41,1.24,177);
+    write('57store',17,16,1.78,218);
+    write('everyday life, local cache',17,41,1.26,177);
     write('L0  /  REAL',395,16,1.35,206,'right');
     write('.cache',395,39,1.33,166,'right');
   }else{
     if(station){
-      write('FS-57  /  Terminal',31,16,1.61,217);
+      write('FS-57  /  Terminal',17,16,1.61,217);
+      const p=ps[id];
+      write('Mkr '+(id+1),17,41,1.32,197);
+      if(p.layer===1){
+        write('X '+val(p.x),97,41,1.32,191);
+        write('Y '+val(p.y),190,41,1.32,191);
+      }else{
+        write('R '+val(stepSize),97,41,1.32,191);
+        write(pad(p.bearing,3)+' DEG',190,41,1.32,191);
+      }
     }else{
-      write(headers[mode],31,16,1.61,217);
-      write('virtual',175,18,1.18,163);
+      write(headers[mode],17,16,1.61,217);
+      write('VIRTUAL',175,18,1.18,163);
+      write('57store    X '+val(origin.x)+'   Y '+val(origin.y),17,41,1.21,172);
     }
-    write('57store    X 05.00   Y 07.00',17,41,1.21,172);
-    path([[306,16],[396,16],[396,51],[306,51]],144,.93,true);
-    arrow(320,33,true,181,false,1.17);
-    write(back,333,26,1.4,204);
+    write(station?'< 57store':'< FS-57',395,25,1.44,197,'right');
   }
   if(inBlog){
     const tm=mode==='time';
-    arrow(44,81,false,tm?209:133,tm,1.3);
-    write('Persistence',57,74,1.45,tm?219:142);
-    arrow(264,81,false,tm?133:209,!tm,1.3);
-    write('Position',277,74,1.45,tm?142:219);
+    legend('Persistence',106,73,1.45,tm?219:142,tm);
+    legend('Position',308,73,1.45,tm?142:219,!tm);
     line(17,101,396,101,88,.76);
   }else if(!station){
-    write(mode==='umwelt'?'Observation':mode==='y29'?'Domain':'Position',17,75,1.3,173);
+    write(local?'Mkr '+(id+1):mode==='umwelt'?'Observation':'Domain',17,74,1.38,188);
     write('X '+val(view.x,3),158,74,1.4,192);
     write('Y '+val(view.y,3),297,74,1.4,192);
   }
   if(station){
     const points=positions(mode,view);
-        const phase=state.lift??1;
+    const phase=state.lift??1;
     const tilt=ease(Math.min(1,phase/.42));
     const lift1=Math.min(1,Math.max(0,(phase-.26)/.62)),lift2=Math.min(1,Math.max(0,(phase-.38)/.62));
     const floorPlane=tilt===1?baseXY:(()=>{
@@ -527,16 +550,6 @@ function screenImage(surface,state){
     const [u,v]=chartXY(view.x,view.y),beam=ps[id].reserved?.18:1;
     const alpha=(k,fn)=>{c.save();c.globalAlpha*=Math.max(0,Math.min(1,k));fn();c.restore()};
     const curve=(get,n=76)=>Array.from({length:n+1},(_,i)=>get(i/n));
-    const arc=(x,y,rx,ry,begin,end,n=64)=>curve(t=>{
-      const a=(begin+(end-begin)*t)*Math.PI;
-      return [x+rx*Math.cos(a),y+ry*Math.sin(a)-rx*.13*Math.cos(a)];
-    },n);
-    const marker=(x,y,s,v,dashed=false)=>{
-      erase(x-s+1,y-s+1,s*2-2,s*2-2);
-      if(dashed)c.setLineDash([2.1,2.1]);
-      path([[x,y-s],[x+s,y],[x,y+s],[x-s,y]],v,1.23,true);
-      c.setLineDash([]);
-    };
     function drawPlane(fn,upper){
       c.save();
       for(let k=-7;k<=7;k++){
@@ -600,21 +613,14 @@ function screenImage(surface,state){
     });
     alpha((lift2-.55)/.45,()=>{
       for(const [i,p] of points.entries()){
-        const on=id===i,active=on&&!ps[i].reserved;
+        const on=id===i;
         const {x,y,tx,ty,tw,name}=p;
-        marker(x,y+dy,6,on?234:193,ps[i].reserved);
-        if(on){
-          path(arc(x,y+dy,18,6.4,.12,.9),active?211:142,1.01);
-          path(arc(x,y+dy,18,6.4,1.12,1.90),active?211:142,1.01);
-        }
+        spot(x,y+dy,on,ps[i].reserved);
         erase(tx-3,ty+dy-3,tw+6,18);
         write(name,tx,ty+dy,1.4,on?230:187,'left',1.26);
       }
     });
-    path(arc(ox,oy,21,7,0,2),220,1.26);
-    path(arc(ox,oy,29,10,.1,.85),185,1.03);
-    marker(ox,oy,6,237);pip(ox,oy,239,2.04);
-    erase(ox+13,oy+11,54,16);write('05,07',ox+17,oy+13,1.32,216);
+    reference(ox,oy);
     c.restore();
     function scaleLabel(x,y,head,word,side){
       const w=word.length*7.69;
@@ -627,6 +633,9 @@ function screenImage(surface,state){
     alpha((lift2-.58)/.42,()=>scaleLabel(17,74,'L2','VIRTUAL',1));
     alpha((lift1-.65)/.35,()=>scaleLabel(17,202,'L1','VIRTUAL',1));
     scaleLabel(394,444,'L0','CACHE',-1);
+    const ref='REF  '+pad(origin.x)+','+pad(origin.y);
+    erase(14,441,87,19);
+    write(ref,17,444,1.31,192);
     for(const [x,y,dx] of [[18,98,1],[18,226,1],[396,420,-1]]){
       path([[x+8*dx,y],[x,y],[x,y+dx*22]],136);
       for(let n=1;n<=3;n++)line(x,y+dx*(6*n),x+dx*3,y+dx*6*n,131);
@@ -644,7 +653,7 @@ function screenImage(surface,state){
       const p=ps[i],on=id===i,xx=x+width/2;
       const bright=on?230:176;
       const size=p.layer===1?1.62:1.44;
-      write((i+1)+(on?'>':':')+p.label,xx,y+h/2-17,size,bright,'center');
+      legend((i+1)+':'+p.label,xx,y+h/2-17,size,bright,on);
       if(p.layer===1)write(pad(p.x)+' / '+pad(p.y),xx,y+h/2+5,1.12,on?188:141,'center');
       else {
         write(pad(p.bearing,3),xx-2,y+h/2+5,1.15,on?189:148,'center');
@@ -673,12 +682,7 @@ function screenImage(surface,state){
     }
     for(const [i,p] of points.entries()){
       const {x,y,tx,ty,tw,name}=p,active=id===i,rs=ps[i].reserved;
-      const s=active?6.6:5;
-      erase(x-6,y-6,12,12);
-      if(rs)c.setLineDash([2.2,1.6]);
-      path([[x,y-s],[x+s,y],[x,y+s],[x-s,y]],active?237:rs?152:201,1.01,true);
-      c.setLineDash([]);
-      if(!rs)pip(x,y,212,.99);
+      spot(x,y,active,rs);
       erase(tx-2,ty-2,tw+4,17);
       write(name,tx,ty,1.42,active?230:rs?148:193,'left',local?1.15:1.43);
     }
@@ -694,22 +698,20 @@ function screenImage(surface,state){
       const bright=on?231:p.reserved?126:174;
       const size=Math.min(local?1.77:1.47,(width-8)/((p.label.length+2)*6.12));
       if(local){
-        write((i+1)+(on?'>':':')+p.label,xx,y+h/2-33,size,bright,'center');
+        legend((i+1)+':'+p.label,xx,y+h/2-33,size,bright,on);
         write('X  '+val(p.x),xx,y+h/2-5,1.35,on?198:147,'center');
         write('Y  '+val(p.y),xx,y+h/2+16,1.35,on?198:147,'center');
         return;
       }
-      write((i+1)+(on?'>':':')+p.label,xx,y+h/2-18,size,bright,'center');
+      legend((i+1)+':'+p.label,xx,y+h/2-18,size,bright,on);
       const label=p.reserved?'offline':compact(p.x)+' / '+compact(p.y);
       write(label,xx,y+h/2+5,local?1.22:1.11,p.reserved?117:on?191:146,'center');
     });
     const p=ps[id];
     if(local&&id===0){
-      arrow(37,669,false,213,false,1.54);
-      write('Use terminal',52,661,1.67,221);
-      line(207,653,207,685,108,.91);
-      arrow(246,669,false,182,false,1.52);
-      write('System log',261,661,1.58,186);
+      write('USE TERMINAL',107,661,1.57,213,'center');
+      line(207,633,207,643,118,.9);
+      write('SYSTEM LOG',307,661,1.57,189,'center');
     }else mainAction(p.reserved?'[ '+p.label+' offline ]':'Enter '+p.label,!p.reserved);
   }else{
     const active=entries[state.selected],filtered=periodBanks[state.period],period=periods[state.period];
@@ -749,9 +751,7 @@ function screenImage(surface,state){
   // so selections can still be read when a later peak hides an earlier one.
   if(chosen){
   path(marked.points,208,1.14);
-  const [mx,my]=chosen.p;
-  path([[mx,my-1.7],[mx-4.1,my-9.5],[mx+4.1,my-9.5]],248,1.15,true);
-  c.fillStyle='black';c.fill();
+  traceMarker(...chosen.p);
   }
   for(const h of [0,6,12,18,24]){
     const x=localX(29,h/24),y=baseline(29,h/24);
@@ -772,17 +772,19 @@ function screenImage(surface,state){
     }
     periods.forEach(({label},i)=>{
       const [x,y,w]=periodRect(i),on=i===state.period;
-      write((on?'> ':'')+label,x+w/2,y+15,1.48,on?220:166,'center');
+      legend(label,x+w/2,y+15,1.48,on?220:166,on);
     });
     line(17,499,396,499,95,.75);
     cells(mode).forEach(([x,y,width],i)=>{
       const on=state.channel===i,xx=x+width/2;
-      write((on?'> ':'')+channels[i],xx,y+9,1.59,on?225:filtered[i].length?168:118,'center');
+      legend(channels[i],xx,y+8,1.55,on?225:filtered[i].length?168:118,on);
       write(pad(filtered[i].length,3)+' rec',xx,y+31,1.21,on?196:136,'center');
     });
     const tone=filtered[state.channel].length>1?190:81;
-    arrow(56,669,true,tone,false,1.8);arrow(358,669,false,tone,false,1.8);
-    write('Recall',207,661,1.8,active?213:80,'center');
+    for(const x of [106,308])line(x,633,x,643,118,.9);
+    write('< PREV',57,661,1.44,tone,'center');
+    write('RECALL',207,661,1.6,active?213:80,'center');
+    write('NEXT >',357,661,1.44,tone,'center');
   }
   line(17,633,397,633,113,.87);
   return phosphor(c,w*S,h*S);
@@ -801,7 +803,7 @@ function makeTube(w,h){
   let seed=5791;
   const noise=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296-.5);
   for(let y=0,p=0;y<h;y++){
-    const v=2*y/h-1,scan=1+.036*Math.sin(2.73*y)+noise()*.045,jump=noise()*.76+Math.sin(y*.13)*.21;
+    const v=2*y/h-1,scan=1+noise()*.029,jump=noise()*.38+Math.sin(y*.13)*.15;
     for(let x=0;x<w;x++,p++){
       const u=2*x/w-1,r2=u*u+v*v,bend=(r2-.58)*.015;
       const xx=x+(x-w/2)*bend+v*1.6+jump,yy=y+Math.sin(x*.11)*.13+(y-h/2)*bend-5*u+u*v*5;
@@ -809,7 +811,7 @@ function makeTube(w,h){
       const a=xx|0,b=yy|0;
       warp[p]=b*w+a;fx[p]=xx-a;fy[p]=yy-b;
       amount[p]=scan*(1+noise()*.12)*(1.01-.067*r2);
-      grain[p]=noise()*3.15;
+      grain[p]=noise()*2.6;
     }
   }
   function blur(buf,out,r){
@@ -844,11 +846,11 @@ function makeTube(w,h){
     for(let i=0,j=0;i<n;i++,j+=4){
       const p=warp[i],a=fx[i],b=fy[i];
       const v=(src[p]*(1-a)+src[p+1]*a)*(1-b)+(src[p+w]*(1-a)+src[p+w+1]*a)*b;
-      const f=v*amount[i],g=halo[p]*.237+spill[p]*.43,dust=grain[i];
+      const f=v*amount[i],g=halo[p]*.25+spill[p]*.47,dust=grain[i];
       const m=f*f*.00152,edge=(src[p+1]-src[p-1])*.042;
       rgba[j]=1.7+dust+f*.35+m+g*.27-edge;
       rgba[j+1]=4.2+dust+f*.92+g;
-      rgba[j+2]=3.65+dust+f*.68+m*.48+g*.66+edge;
+      rgba[j+2]=3.65+dust+f*.615+m*.43+g*.59+edge;
     }
   }
   return {w,h,convert};

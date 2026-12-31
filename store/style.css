@@ -9,9 +9,8 @@ canvas{display:block;width:100%;height:auto;user-select:none;-webkit-user-select
 #chart{position:absolute;cursor:grab;touch-action:pinch-zoom;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;user-select:none}
 #controls{display:contents}
 #controls :is(a,button){margin:0;padding:0;display:block;position:absolute;border:0;outline:none;background:none;touch-action:manipulation;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#controls :focus-visible{outline:1px dashed #93e7ba9e;outline-offset:-4px}
-#controls :active{background:#7ddbb00c}
-@media(hover:hover){#controls :is(button,a):hover:before{content:'';position:absolute;left:8%;right:8%;bottom:5%;height:1px;background:#8de2b56b}}
+#controls :focus-visible{outline:1px dashed #93e7ba;outline-offset:-4px}
+#controls :is(a,button):active::before{content:'';position:absolute;left:5%;height:22%;top:39%;width:3px;background:#93e7ba;box-shadow:0 0 4px #93e7ba}
 .sr{position:absolute;top:0;left:0;margin:0;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 noscript p{text-align:center}
 noscript nav{display:flex;flex-wrap:wrap;justify-content:center;padding:12px;gap:24px}
