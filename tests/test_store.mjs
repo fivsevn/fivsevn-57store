@@ -39,6 +39,24 @@ test('Store browser QA',{skip:!preview,timeout:120000},async t=>{
   };
 
   for(const [width,height] of [[320,568],[375,667],[768,1024],[1440,900]]){
+    await t.test(`Street round trip at ${width}px`,async t=>{
+      const context=await browser.newContext({viewport:{width,height},javaScriptEnabled:width!==320});
+      t.after(()=>context.close());
+      const page=await context.newPage();
+      await page.goto(origin+'/');
+      await Promise.all([page.waitForURL(origin+'/street/'),page.locator('a[data-object="entrance"]').click()]);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'No horizontal overflow on the street');
+      assert.equal(await page.locator('#store-threshold #object-entrance').count(),1,'The street shows the original automatic doors');
+      const shop=page.locator('details.bookshop');
+      const door=shop.locator('summary');
+      await door.click();
+      assert.equal(await shop.getAttribute('open')!==null,true,'Inspect the bookshop');
+      await door.press('Enter');
+      assert.equal(await shop.getAttribute('open'),null,'Dismiss the bookshop note');
+      await Promise.all([page.waitForURL(origin+'/'),page.locator('a.return-store').click()]);
+      assert.equal(await page.locator('body.store-home').count(),1);
+    });
+
     await t.test(`Notes and keyboard at ${width}px`,async t=>{
       const {context,page,errors}=await open({viewport:{width,height},reducedMotion:'reduce'});
       t.after(()=>context.close());
@@ -117,7 +135,7 @@ test('Store browser QA',{skip:!preview,timeout:120000},async t=>{
   await t.test('Receipt and SYS navigate directly, with CCTV reached inside SYS',async t=>{
     const {context,page,errors}=await open({viewport:{width:375,height:667}});
     t.after(()=>context.close());
-    assert.deepEqual(await page.locator('.room-controls a[href]').evaluateAll(anchors=>anchors.map(a=>a.getAttribute('href')).sort()),['/receipt/','/sys/']);
+    assert.deepEqual(await page.locator('.room-controls a[href]').evaluateAll(anchors=>anchors.map(a=>a.getAttribute('href')).sort()),['/receipt/','/street/','/sys/']);
     assert.equal(await page.locator('[data-owner="cctv"], .room-control[data-object="cctv"], .room-console').count(),0,'The office has one directly linked computer');
     for(const destination of ['/receipt/','/sys/']){
       await page.goto(origin+'/',{waitUntil:'networkidle'});

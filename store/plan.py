@@ -23,8 +23,8 @@ def assemble(Scene):
         back(m,kind,coat='mint' if ident in ('clerk','restocker') else 'steel') if rear else shop(m,kind)
         items.append(dict(id=ident,label=label,note=note,href=href,model=m,target=target,footprint=(x,y,w,d)))
         return m
-    def bare(ident,x,y,label,note,area,target=None):
-        m=s.model(ident,x,y);items.append(dict(id=ident,label=label,note=note,href=None,model=m,target=target,footprint=(x,y,*area)));return m
+    def bare(ident,x,y,label,note,area,target=None,*,href=None):
+        m=s.model(ident,x,y);items.append(dict(id=ident,label=label,note=note,href=href,model=m,target=target,footprint=(x,y,*area)));return m
     # Dark inset floor and low cut-away walls: the whole visible experience is interior.
     floor=s.model('ground',0,0)
     floor.box(.14,.14,-.13,6.95,STORE_END-.02,.13,'dark',top='floor')
@@ -38,7 +38,7 @@ def assemble(Scene):
         walls.box(x+.03,.15,.36,.055,STORE_END-.08,.045,'mid')
     walls.box(.13,STORE_END,0,6.99,.13,.24,'dark',top='steel')
     # Entrance glazing. Central sliding leaves are moving geometry, not a UI frame.
-    front=bare('entrance',.25,.35,'自动门','雨停后，门还会开。',(6.7,.2),target=(3.5,.40,.8,150,110))
+    front=bare('entrance',.25,.35,'自动门，走到街上','雨停后，门还会开。',(6.7,.2),target=(3.75,.40,.9,150,122),href='/street/')
     for x,w in ((0,2.7),(4.35,2.4)):
         front.box(x,0,0,w,.12,1.65,'dark')
         surface(front,[(x+.06,.125,.16),(x+w-.06,.125,.16),(x+w-.06,.125,1.55),(x+.06,.125,1.55)],'steel',.25)

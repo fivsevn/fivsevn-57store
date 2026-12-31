@@ -31,7 +31,7 @@ class SiteModuleTests(unittest.TestCase):
         self.assertEqual(ticket.select_one('link[rel=canonical]')['href'],SITE_URL+'/receipt/')
         self.assertFalse(entrance.select('.wp-site-blocks, .store-terminal-header'))
         self.assertEqual([urlsplit(a['href']).path for a in entrance.select('a[href]')],
-                         ['/preview/receipt/','/preview/sys/'])
+                         ['/preview/street/','/preview/receipt/','/preview/sys/'])
         self.assertTrue(entrance.select_one('svg[role=img][aria-label]'))
         self.assertFalse(entrance.select('[data-store-stat]'))
         self.assertTrue(ticket.select_one('.wp-site-blocks'))
@@ -44,6 +44,18 @@ class SiteModuleTests(unittest.TestCase):
         self.assertFalse(returning.find_parent(class_='has-border-color'))
         sitemap=ElementTree.parse(self.root/'_site/sitemap.xml')
         self.assertIn(SITE_URL+'/receipt/',[node.text for node in sitemap.findall('{*}url/{*}loc')])
+
+    def test_street_and_entrance_share_the_project_prefix(self):
+        build(self.root,base_path='/preview')
+        street=self.page('street')
+        self.assertEqual(self.page('').select_one('a[data-object="entrance"]')['href'],'/preview/street/')
+        self.assertEqual(street.select_one('a.return-store')['href'],'/preview/')
+        self.assertEqual(street.select_one('link[rel=canonical]')['href'],SITE_URL+'/street/')
+        self.assertEqual([urlsplit(a['href']).path for a in street.select('link[rel=stylesheet]')],['/preview/street/style.css'])
+        self.assertIsNotNone(street.select_one('details.bookshop > summary'))
+        self.assertFalse(street.select('.wp-site-blocks, .store-terminal-header, script[src]'))
+        sitemap=ElementTree.parse(self.root/'_site/sitemap.xml')
+        self.assertIn(SITE_URL+'/street/',[node.text for node in sitemap.findall('{*}url/{*}loc')])
 
     def test_module_resources_ship_without_source_templates_or_renderers(self):
         build(self.root)
@@ -59,6 +71,7 @@ class SiteModuleTests(unittest.TestCase):
         self.assertEqual({p.name for p in (self.root/'templates').iterdir()},{'frame.html','terminal-header.html'})
         self.assertFalse(list(site.rglob('*.py')))
         self.assertFalse((site/'store/page.html').exists())
+        self.assertFalse((site/'street/page.html').exists())
         self.assertFalse((site/'sys/card.html').exists())
         self.assertFalse((site/'receipt/page.html').exists())
 
@@ -91,7 +104,7 @@ class SiteModuleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'one scene slot: controls'):render_store(self.root)
 
     def test_source_module_directories_cannot_be_replaced_by_a_build(self):
-        for module in ('store','receipt'):
+        for module in ('store','street','receipt'):
             with self.subTest(module=module):
                 with self.assertRaisesRegex(ValueError,'source directory'):build(self.root,output=self.root/module)
                 self.assertTrue((self.root/module/'page.html').is_file())

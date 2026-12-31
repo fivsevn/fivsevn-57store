@@ -22,6 +22,7 @@ from head_metadata import compact_text, metadata_head, add_missing_metadata
 SITE_URL = 'https://57store.fivsevn.com'
 DESCRIPTIONS = {
     'home':'五月七日便利店，保存日志、影像与片段的叙事空间。',
+    'street':'五月七日便利店门前的街道。马路对面有一家书店。',
     'receipt':'Receipt · 五月七日便利店的小票与店务记录。',
     'sys':'SYS · 五月七日便利店的系统日志。',
     'cctv':'CCTV · 五月七日便利店的影像记录。',
@@ -158,7 +159,7 @@ def build(root=ROOT, output=None, base_path=''):
     if not out.is_absolute():out=root/out
     out=out.resolve();base=base_prefix(base_path)
     if out==root or root.is_relative_to(out):raise ValueError('Unsafe output path')
-    if out.is_relative_to(root) and out.relative_to(root).parts[0] in {'store','receipt','sys','cctv','cache','fragment','toilet','pi5','site-assets','site-data','scripts','templates','schemas','tests','.git'}:
+    if out.is_relative_to(root) and out.relative_to(root).parts[0] in {'store','street','receipt','sys','cctv','cache','fragment','toilet','pi5','site-assets','site-data','scripts','templates','schemas','tests','.git'}:
         raise ValueError('Output overlaps a source directory')
     home=render_store(root)
     posts=load_posts(root)
@@ -190,7 +191,7 @@ def build(root=ROOT, output=None, base_path=''):
                     target.write_text(content)
                 else:shutil.copyfile(path,target)
     copy_runtime(root/'site-assets',out/'site-assets')
-    for module in ('store','receipt','cache','fragment','sys','cctv'):
+    for module in ('store','street','receipt','cache','fragment','sys','cctv'):
         copy_runtime(root/module/'assets',out/module/'assets')
         for source in sorted((root/module).glob('*')):
             if source.suffix.lower() not in {'.css','.js'}:continue
@@ -221,7 +222,8 @@ def build(root=ROOT, output=None, base_path=''):
     def route(board,number):return '/'+board+'/' if number==1 else f'/{board}/page/{number}/'
     canonical_routes=[]
     def save(route_,kind,body,title,post=None,page_number=1):
-        frame='{{content}}' if kind=='home' else (root/'templates/frame.html').read_text()
+        standalone=kind in {'home','street'}
+        frame='{{content}}' if standalone else (root/'templates/frame.html').read_text()
         if frame.count('{{content}}')!=1:raise ValueError('Frame needs one content slot')
         wrapped=BeautifulSoup(frame.replace('{{content}}',str(body)),'html.parser')
         if kind=='cache':
@@ -239,8 +241,10 @@ def build(root=ROOT, output=None, base_path=''):
                 el['srcset']=', '.join(prefixed(p.strip().split()[0],base)+' '+p.strip().split()[-1] for p in el['srcset'].split(','))
             if el.get('style'):el['style']=rewrite_css(el['style'],base)
         styles=[]
-        resources=['store/style.css'] if kind=='home' else ['site-assets/base.css','site-assets/terminal.css' if kind in {'sys','cctv'} else kind+'/style.css']
-        if kind!='home':resources.append('site-assets/links.css')
+        if standalone:
+            resources=['store/style.css' if kind=='home' else 'street/style.css']
+        else:
+            resources=['site-assets/base.css','site-assets/terminal.css' if kind in {'sys','cctv'} else kind+'/style.css','site-assets/links.css']
         for resource in resources:
             path=root/resource;version='?v='+digest(path)[:12]
             styles.append(f'<link rel="stylesheet" href="{base}/{resource}{version}">')
@@ -262,7 +266,7 @@ def build(root=ROOT, output=None, base_path=''):
                 image=SITE_URL+quote('/'+kind+'/'+meta['id']+'/'+resource,safe='/')
                 image_alt=meta['extra'].get('alt','') or meta['title']
         metadata=metadata_head(title,description,SITE_URL+quote(route_,safe='/'),site_name='五月七日便利店 · 57store',image=image,image_alt=image_alt,article=post is not None)
-        body_class='store-home' if kind=='home' else 'wp-embed-responsive store-'+kind
+        body_class=('' if standalone else 'wp-embed-responsive ')+'store-'+kind
         text=f'<!doctype html><html lang="zh-CN"{html_class}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#131415"><title>{html.escape(title)}</title>'+metadata+''.join(styles)+f'</head><body class="{body_class}">'+str(wrapped)+script+'</body></html>'
         target=out/route_.strip('/')/'index.html';target.parent.mkdir(parents=True,exist_ok=True);target.write_text(text)
         canonical_routes.append(route_)
@@ -342,6 +346,16 @@ def build(root=ROOT, output=None, base_path=''):
         slots[0].string=f'{stats[key]:,} {unit}'
     save('/receipt/','receipt',receipt,'57store / receipt')
     save('/','home',home,'五月七日便利店 · 57store')
+    # Keep the corner of the store visible from across the street in sync
+    # with the interior. Preserve its depth ordering, without its controls.
+    street=template('street/page.html')
+    threshold=street.select_one('#store-threshold')
+    front={'entrance','ground','shell','camera','mat','clerk','reader','hotcase',
+           'microwave','magazines','baskets','umbrellas','receipt'}
+    for part in home.svg.find_all(['g','text'],recursive=False):
+        if part.name=='text' or part.get('data-owner') in front:
+            threshold.append(deepcopy(part))
+    save('/street/','street',street,'街道 · 57store')
     save('/fragment/','fragment',template('fragment/page.html'),'57store / fragment')
     # Retained experiments keep their original body and scripts; enrich only their head.
     for retained in sorted(out.rglob('*.html')):

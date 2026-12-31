@@ -4,7 +4,7 @@ The root route is one self-contained, code-drawn room. There are no downloaded
 sprites, raster textures, scene images, remote fonts, browser 3D engine or
 production JavaScript dependencies.
 
-- `plan.py`: metre-space layout, fixtures, small inspection notes, two routes.
+- `plan.py`: metre-space layout, fixtures, small inspection notes, three routes.
 - `shop.py`, `back.py`: original solid geometry for merchandise, equipment and people.
 - `mesh.py`: fixed eight-colour palette, parallel projection, pixel snapping,
   depth ordering and removal of completely concealed stationary surfaces.
@@ -22,8 +22,10 @@ visibility; their floor contacts remain in the same three-dimensional
 coordinate system as the equipment.
 
 Brand lettering and the three slogans are woven into the entrance mat. Other
-floor surfaces contain no explanatory text. Tap objects for a short local note;
-the receipt printer and the single internal SYS screen are the two page destinations.
+floor surfaces contain no explanatory text. Tap objects for a short local note.
+The automatic door opens `/street/`, where a bookshop stands across the road.
+The storefront on the near side returns to the store. The receipt printer
+opens `/receipt/` and the office computer opens `/sys/`.
 
 ## Motion and access
 
@@ -38,7 +40,7 @@ No permanent settings panel or decorative site chrome is added to the room.
 The portrait room scrolls vertically, with horizontal overflow clipped and
 scrollbars hidden. Inspection cards support touch, keyboard, Escape and
 outside-tap dismissal.
-They stay within the current viewport. Both route links work without
+They stay within the current viewport. All three links work without
 JavaScript. Inspectable controls are revealed only after their handlers exist.
 
 ## Build and browser checks

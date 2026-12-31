@@ -114,10 +114,11 @@ class FullStoreSceneTests(unittest.TestCase):
         self.assertLessEqual(colors,COLORS)
         self.assertFalse(self.controls.select('img, image, iframe, script'))
 
-    def test_full_scene_links_directly_to_receipt_and_sys(self):
+    def test_full_scene_links_directly_to_street_receipt_and_sys(self):
         anchors=self.controls.select('a[href]')
-        self.assertEqual(len(anchors),2)
-        self.assertEqual({anchor['href'] for anchor in anchors},{'/receipt/','/sys/'})
+        self.assertEqual(len(anchors),3)
+        self.assertEqual({anchor['data-object']:anchor['href'] for anchor in anchors},
+                         {'entrance':'/street/','receipt':'/receipt/','sys':'/sys/'})
         self.assertTrue(all(anchor.get('aria-label','').strip() for anchor in anchors))
         self.assertFalse(self.controls.select('.room-console'))
         self.assertTrue(self.output['description'].strip())

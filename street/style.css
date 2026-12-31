@@ -1,0 +1,78 @@
+@font-face {
+  font-family: RoomMono;
+  src: url('/site-assets/fonts/u-450q2lgwslOqpF_6gQ8kELWwNjW-_-tvg.woff2') format('woff2');
+  font-display: swap;
+}
+:root { color-scheme: dark; background: #101416; color: #c6d0ca; }
+* { box-sizing: border-box; }
+body, figure, p { margin: 0; }
+.street {
+  width: 100%; height: 100vh; height: 100dvh;
+  display: grid; place-items: center; overflow: hidden; overflow: clip;
+  grid-template-columns: 100%; grid-template-rows: 100%;
+  isolation: isolate;
+}
+/* Let the road extend into the margins. The two thresholds stay in view. */
+.block {
+  position: relative; width: min(106vw, 62.5vh); width: min(106vw, 62.5dvh);
+  --spread: 0%; transform: translateY(-5.4%);
+  aspect-ratio: 640 / 920;
+}
+@media (max-aspect-ratio: 10/19) { .block { --spread: 5%; } }
+@media (max-aspect-ratio: 1/2) { .block { --spread: 9%; } }
+@media (max-aspect-ratio: 4/9) { .block { --spread: 14%; } }
+.night .north { transform: translateY(calc(-1 * var(--spread))); }
+.night .south { transform: translateY(var(--spread)); }
+.night { display: block; overflow: visible; width: 100%; height: 100%; }
+.roman { font-family: Georgia, 'Times New Roman', serif; }
+.lettering { font-family: 'Songti SC', 'Yu Mincho', 'Noto Serif CJK SC', serif; }
+.mono, .shop-note { font-family: RoomMono, ui-monospace, monospace; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.bookshop, .return-store { position: absolute; }
+.bookshop { top: calc(2% - var(--spread)); left: 5%; width: 84%; height: 34%; }
+.bookshop summary, .return-store {
+  display: block; list-style: none; cursor: pointer; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.bookshop summary { width: 100%; height: 100%; }
+.bookshop summary::-webkit-details-marker { display: none; }
+.return-store { left: 5%; width: 87%; top: calc(80.4% + var(--spread)); height: 30%; }
+summary:focus-visible, .return-store:focus-visible { outline: 2px solid #55efc1; outline-offset: -3px; }
+.shop-note {
+  position: absolute; top: calc(100% + 8px); left: 53.57%; transform: translateX(-50%);
+  color: #e7ddc9; background: #131415f5; border: 1px solid #675940;
+  font-size: 12px; line-height: 1.6; padding: 6px 9px; width: max-content;
+  max-width: 92%; pointer-events: none; box-shadow: 2px 3px 0 #090b0c88;
+}
+.shop-note strong { display: block; color: #ffd793; font-weight: 400; }
+@media (prefers-reduced-motion: no-preference) {
+  .sensor { animation: sensor 4s steps(1) infinite; }
+  .door-l, .door-r { transition: transform .44s steps(12); }
+  .block:has(.return-store:is(:hover,:focus-visible,:active)) .door-l { transform: translateX(-57px); }
+  .block:has(.return-store:is(:hover,:focus-visible,:active)) .door-r { transform: translateX(57px); }
+  .turn-page { transform-box: fill-box; transform-origin: left bottom; }
+  .block:has(details[open]) .turn-page { animation: leaf-turn .8s steps(14) both; }
+  .bookshop[open] .shop-note { animation: note-in .25s .4s both; }
+  .first-drop { --when: -2s; }
+  .last-drop { --when: -5.8s; }
+  .ripple { animation: ring 8s steps(12) var(--when) infinite; }
+  .ripple.second { animation-delay: calc(var(--when) + .22s); }
+  .flicker { animation: shine 5.6s steps(6) infinite; }
+}
+@keyframes leaf-turn {
+  0% { transform: scaleX(1); }
+  42% { transform: skewY(-22deg) scaleX(.2) scaleY(1.4); }
+  54% { transform: skewY(23deg) scaleX(-.12) scaleY(1.5); }
+  100% { transform: scaleX(-1); }
+}
+@keyframes note-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sensor { 0%, 90% { opacity: 1; } 91%, 99% { opacity: .45; } }
+@keyframes shine { 0%, 100% { opacity: .64; } 50% { opacity: .32; } }
+@keyframes ring {
+  0% { opacity: .8; transform: scale(.12); }
+  18%, 100% { opacity: 0; transform: scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) { .ripple { display: none; } }

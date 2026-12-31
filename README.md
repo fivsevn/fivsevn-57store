@@ -45,7 +45,8 @@ Source for [57store.fivsevn.com](https://57store.fivsevn.com/), a narrative exte
 
 | Public route | Editable source | Purpose |
 |---|---|---|
-| `/` | `store/page.html`, `store/scene.py` | Standalone store entrance; receipt and SYS, with CCTV inside SYS |
+| `/` | `store/page.html`, `store/scene.py` | Standalone store with an exit to the street, receipt and SYS, with CCTV inside SYS |
+| `/street/` | `street/page.html`, `street/style.css` | The street outside the automatic doors, with a bookshop opposite and a way back into the store |
 | `/receipt/` | `receipt/page.html` | Original night-store receipt and its navigation |
 | `/fragment/` | `fragment/page.html` | Independent image page |
 | `/cache/` | `cache/page.html`, `cache/posts.json` | Continuous conversation with an inline access prompt |
@@ -60,7 +61,7 @@ CCTV artwork, the signed shortcut, boot capsule, room assets and Raspberry Pi ap
 
 See the [store scene guide](store/README.md) for its layout, code-drawn fixtures, reduced-motion behavior and real-browser checks.
 
-`store/scene.py` exposes `render()`, returning the strings `svg`, `controls` and `description`. The build fills the three matching `{{scene_*}}` slots in `store/page.html`; the description is plain text. Only runtime CSS, JavaScript and `assets/` are copied from page modules. Source templates and Python renderers stay out of the public output.
+`store/scene.py` exposes `render()`, returning the strings `svg`, `controls` and `description`. The build fills the three matching `{{scene_*}}` slots in `store/page.html`; the description is plain text. The street template reuses the entrance and front fixtures from the rendered room in `#store-threshold`. Its own inline SVG draws the pavement, street and bookshop. Only runtime CSS, JavaScript and `assets/` are copied from page modules. Source templates and Python renderers stay out of the public output.
 
 ## Publish and edit
 
@@ -104,6 +105,7 @@ Use the same `--base-path /fivsevn-57store` on build and check for a project-pat
 | Directory | Responsibility |
 |---|---|
 | `store/` | Standalone entrance template, scene renderer and visit controls |
+| `street/` | Standalone street scene and local styles |
 | `receipt/` | Receipt source, styles and icons |
 | `templates/`, `site-assets/` | Common frame, shared terminal header, shared styles, fonts and metadata cover |
 | `site-data/` | Channel configuration, retained content identities and asset checksums |
