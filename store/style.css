@@ -74,8 +74,8 @@ h1 { margin: 0; gap: clamp(12px, 1.1vw, 18px); font-size: clamp(19px, 1.7vw, 27p
   display: block;
   width: 100%;
   height: auto;
-  /* Knock out the warm paper of the scan into the page stock. */
-  filter: brightness(1.14) saturate(1.08);
+  /* Blend the two inks into the page without a second paper tint. */
+  filter: brightness(1.195) contrast(1.025);
   mix-blend-mode: multiply;
   -webkit-user-drag: none;
   user-select: none;
