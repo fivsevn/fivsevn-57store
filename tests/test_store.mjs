@@ -76,11 +76,6 @@ test('Store browser QA',{skip:!preview,timeout:120000},async t=>{
     await t.test(`Storefront links, layout and keyboard at ${width}px`,async t=>{
       const {context,page,errors}=await open({viewport:{width,height},reducedMotion:'reduce'});
       t.after(()=>context.close());
-      if([390,1280].includes(width)){
-        // Temporary visual proof of the local storefront in the CI browser.
-        const proof=await page.screenshot({type:'jpeg',quality:76,fullPage:true});
-        for(const chunk of proof.toString('base64').match(/.{1,3000}/g))console.log('Proof-'+width+' '+chunk);
-      }
       const image=page.locator('img#shop');
       assert.match(await page.locator('h1').innerText(),/五月七日便利店/);
       assert.match(await page.locator('time').innerText(),/^\d\d:\d\d:\d\d$/);
