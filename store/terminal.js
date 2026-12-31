@@ -792,7 +792,7 @@ function screenImage(surface,state){
 
 // The graticule is drawn in monochrome. Precompute glass curvature and
 // phosphor variation once per screen size, then use a separable box blur
-// for spot size, halo and spill. Nothing moves between instrument readings.
+// for spot size, halo and spill. CSS varies the light output without redrawing the traces.
 let optical;
 function makeTube(w,h){
   const n=w*h;
@@ -843,15 +843,16 @@ function makeTube(w,h){
   function convert(rgba){
     for(let i=0;i<n;i++)src[i]=rgba[4*i];
     blur(src,core,1);blur(core,halo,3);blur(halo,spill,9);
-    // Horizontally spread the spot more than the halo. Keep a narrow
+    // The beam spreads slightly more along than across the scan rows. Keep a narrow
     // centre so that adjacent sweeps and the counters of digits stay open.
-    for(let i=2;i<n-2;i++){
-      src[i]=src[i]*.155+core[i]*.56+(core[i-2]+core[i+2])*.165+halo[i]*.35;
+    for(let i=w;i<n-w;i++){
+      src[i]=src[i]*.095+core[i]*.355+(core[i-2]+core[i+2])*.18
+        +(core[i-w]+core[i+w])*.105+halo[i]*.411;
     }
     for(let i=0,j=0;i<n;i++,j+=4){
       const p=warp[i],a=fx[i],b=fy[i];
       const v=(src[p]*(1-a)+src[p+1]*a)*(1-b)+(src[p+w]*(1-a)+src[p+w+1]*a)*b;
-      const f=v*amount[i],g=halo[p]*.325+spill[p]*.6,dust=grain[i];
+      const f=v*amount[i],g=halo[p]*.365+spill[p]*.7,dust=grain[i];
       const m=f*f*.00152,edge=(src[p+1]-src[p-1])*.093;
       rgba[j]=5.1+dust+f*.35+m+g*.24-edge;
       rgba[j+1]=8.2+dust+f*.925+g;

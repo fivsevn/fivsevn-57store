@@ -48,6 +48,21 @@ test('Store browser QA',{skip:!preview,timeout:120000},async t=>{
     assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1));
   };
 
+  await t.test('FS-57 flicker is subtle and stops with reduced motion',async t=>{
+    const context=await browser.newContext({viewport:{width:375,height:667},reducedMotion:'no-preference'});
+    t.after(()=>context.close());
+    const page=await context.newPage();
+    await page.goto(origin+'/');
+    const screen=page.locator('#display');
+    const levels=await screen.evaluate(c=>c.getAnimations().flatMap(a=>
+      a.effect.getKeyframes().map(frame=>Number(frame.opacity))));
+    assert.equal(Math.max(...levels),1);
+    assert.ok(Math.min(...levels)>=.97 && Math.min(...levels)<1);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    assert.equal(await screen.evaluate(c=>getComputedStyle(c).animationName),'none');
+    assert.equal(await screen.evaluate(c=>getComputedStyle(c).opacity),'1');
+  });
+
   for(const [width,height] of [[320,568],[375,667],[768,1024],[1440,900]]){
     await t.test(`Street and its return link at ${width}px`,async t=>{
       const context=await browser.newContext({viewport:{width,height},javaScriptEnabled:width!==320});
