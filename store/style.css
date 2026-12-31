@@ -12,7 +12,7 @@ canvas{display:block;width:100%;height:auto;user-select:none;-webkit-user-select
 #controls :focus-visible{outline:1px dashed #93e7ba9e;outline-offset:-4px}
 #controls :active{background:#7ddbb00c}
 @media(hover:hover){#controls :is(button,a):hover:before{content:'';position:absolute;left:8%;right:8%;bottom:5%;height:1px;background:#8de2b56b}}
-.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.sr{position:absolute;top:0;left:0;margin:0;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 noscript p{text-align:center}
 noscript nav{display:flex;flex-wrap:wrap;justify-content:center;padding:12px;gap:24px}
 noscript a{color:inherit;padding:12px 0}
