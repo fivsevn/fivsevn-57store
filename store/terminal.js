@@ -800,6 +800,12 @@ function makeTube(w,h){
   const halo=new Float32Array(n),spill=new Float32Array(n);
   const warp=new Int32Array(n),amount=new Float32Array(n);
   const fx=new Float32Array(n),fy=new Float32Array(n),grain=new Float32Array(n);
+  // Fade the glass and its grain into the page (#020404), keeping the beam at full strength.
+  const fade=length=>Float32Array.from({length},(_,i)=>{
+    const t=Math.min(1,Math.min(i,length-1-i)/(w*.15));
+    return t*t*(3-2*t);
+  });
+  const fadeX=fade(w),fadeY=fade(h);
   let seed=5791;
   const noise=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296-.5);
   for(let y=0,p=0;y<h;y++){
@@ -849,14 +855,15 @@ function makeTube(w,h){
       src[i]=src[i]*.095+core[i]*.355+(core[i-2]+core[i+2])*.18
         +(core[i-w]+core[i+w])*.105+halo[i]*.411;
     }
-    for(let i=0,j=0;i<n;i++,j+=4){
+    for(let y=0,i=0,j=0;y<h;y++)for(let x=0;x<w;x++,i++,j+=4){
       const p=warp[i],a=fx[i],b=fy[i];
       const v=(src[p]*(1-a)+src[p+1]*a)*(1-b)+(src[p+w]*(1-a)+src[p+w+1]*a)*b;
       const f=v*amount[i],g=halo[p]*.365+spill[p]*.7,dust=grain[i];
       const m=f*f*.00152,edge=(src[p+1]-src[p-1])*.093;
-      rgba[j]=5.1+dust+f*.35+m+g*.24-edge;
-      rgba[j+1]=8.2+dust+f*.925+g;
-      rgba[j+2]=9.1+dust+f*.61+m*.46+g*.65+edge;
+      const glass=fadeX[x]*fadeY[y];
+      rgba[j]=2+(3.1+dust)*glass+f*.35+m+g*.24-edge;
+      rgba[j+1]=4+(4.2+dust)*glass+f*.925+g;
+      rgba[j+2]=4+(5.1+dust)*glass+f*.61+m*.46+g*.65+edge;
     }
   }
   return {w,h,convert};
