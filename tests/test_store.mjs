@@ -128,10 +128,7 @@ test('Store browser QA',{skip:!preview,timeout:120000},async t=>{
         assert.equal(await slot.getAttribute('aria-pressed'),'true');
         assert.ok((await page.locator('#status').textContent()).includes('bearing '+bearing+' degrees'));
         if(name==='mi')assert.equal((await destination()).href,'https://mi.fivsevn.com/');
-        if(name==='SbS0021'){
-          assert.ok(await button(/SbS0021 reserved/).isDisabled());
-          assert.equal(await link.count(),0);
-        }
+        if(name==='SbS0021')assert.equal((await destination()).href,'https://sbs0021.fivsevn.com/');
       }
       await press('Open Y.29');
       assert.equal((await destination()).hostname,'y29.fivsevn.com');

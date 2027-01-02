@@ -126,7 +126,7 @@ const personal=[
 const partners=[
   {label:'Y.29',mode:'y29'},
   {label:'mi',url:'https://mi.fivsevn.com/'},
-  {label:'SbS0021',reserved:true}
+  {label:'SbS0021',url:'https://sbs0021.fivsevn.com/'}
 ].map((p,i,all)=>{
   const bearing=(90-i*360/all.length+360)%360;
   const angle=bearing*Math.PI/180;
